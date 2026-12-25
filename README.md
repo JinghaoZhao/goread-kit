@@ -20,10 +20,11 @@ Cleanly migrates local exports from **Pocket** (`ril_export.html` or CSV), **Ins
 
 ```bash
 # Privacy-safe aggregate summary (prints counts only, no raw URLs)
-python3 cli/goread_migrate_cli.py ~/Downloads/instapaper-export.csv --stats
+python3 cli/goread_migrate_cli.py --input ~/Downloads/instapaper-export.csv --stats
 
 # Export top 15 unread URLs + inferred OPML subscriptions
-python3 cli/goread_migrate_cli.py ~/Downloads/ril_export.html \
+python3 cli/goread_migrate_cli.py \
+  --input ~/Downloads/ril_export.html \
   --limit 15 \
   --urls-out unread-batch.txt \
   --opml-out inferred-feeds.opml
@@ -31,17 +32,18 @@ python3 cli/goread_migrate_cli.py ~/Downloads/ril_export.html \
 
 ### 2. `cli/goread_vault_cli.py` — Obsidian Bilingual Highlights -> Anki TSV & Search
 Parses Markdown notes and highlight hubs exported by GoRead (`ObsidianExporter` / `ArticleMarkdownExporter`):
-- Preserves monolingual excerpts, `(original, translation)` bilingual pairs, and reader margin notes (`- **Note:** ...`) without corrupting multi-paragraph quotes.
-- Exports bilingual highlights directly to **Anki-ready TSV** flashcards (`--anki-tsv`) or structured JSON (`--json`).
+- Preserves monolingual excerpts, 2-block candidate `(original, translation)` bilingual pairs, and reader margin notes (`- **Note:** ...`) without corrupting multi-paragraph quotes.
+- Streams 4-column tab-separated **Anki TSV** flashcards (`Front`, `Back`, `Source`, `Tags`) to standard output (`--anki-tsv`) or structured JSON (`--json`). When importing into Anki (*File -> Import*), choose **Tab** as the field separator and map columns 1–4 to Front, Back, a Source field on your note type (if you want to keep the article title/URL), and Tags.
 
 ```bash
-# Audit bilingual highlight coverage in your Obsidian vault
-python3 cli/goread_vault_cli.py ~/Obsidian/MyVault/GoRead --stats
+# Audit candidate bilingual highlight coverage in your Obsidian vault
+python3 cli/goread_vault_cli.py --vault ~/Obsidian/MyVault/GoRead --stats
 
-# Export bilingual highlights + notes into an Anki deck TSV
-python3 cli/goread_vault_cli.py ~/Obsidian/MyVault/GoRead \
-  --bilingual-only \
-  --anki-tsv goread-anki-cards.tsv
+# Stream candidate bilingual highlights + notes into a 4-column Anki TSV file
+python3 cli/goread_vault_cli.py \
+  --vault ~/Obsidian/MyVault/GoRead \
+  --candidate-bilingual \
+  --anki-tsv > goread-anki-cards.tsv
 ```
 
 ### 3. `cli/goread_feed_preflight_cli.py` — Offline RSS / Atom / JSON Feed Readiness Estimator
