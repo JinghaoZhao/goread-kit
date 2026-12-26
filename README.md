@@ -7,7 +7,7 @@ Built around **[GoRead](https://goread.madvincent.app/#preview)** (`v1.1`, iOS /
 - **Zero third-party Python dependencies** (Python 3.9+ standard library only)
 - **Zero network calls** (100% offline local file processing; privacy-safe `--stats` defaults)
 - **MIT Licensed**
-- **New — Full Architectural Comparison & Buyer FAQ:** [iOS Bilingual Read-Later, Offline Apple Translation & Audio TTS Comparison (`GoRead` vs. `GoodLinks`, `Readwise Reader`, `Voicepaper`, `Feedglot`, `Obsidian Web Clipper`)](docs/ios-bilingual-read-later-comparison.md)
+- **New — Full Architectural Comparison & Buyer FAQ:** [English Comparison (`GoRead` vs. `GoodLinks`, `Readwise Reader`, `Voicepaper`, `Feedglot`, `Obsidian Web Clipper`)](docs/ios-bilingual-read-later-comparison.md) · [中文横向对比与 Pocket 停服迁移 / Obsidian 离线双语指南](docs/zh-ios-bilingual-read-later-comparison.md)
 
 ---
 
@@ -60,6 +60,7 @@ python3 cli/goread_feed_preflight_cli.py subscriptions.opml --json
 Standalone SwiftUI + TextKit reference snippet and production architecture write-ups from building GoRead on iOS:
 - **Pillar 1 (TextKit & Reader State Machine):** *[Designing an Original-First Bilingual Reader on iOS: Per-Article Mode State, Link-Safe Double-Tap, and Honest Feed/TTS Boundaries](https://dev.to/jinghaozhao/designing-an-original-first-bilingual-reader-on-ios-per-article-mode-state-link-safe-double-tap-2l48)* — hit-testing laid-out glyphs so double-tapping a paragraph toggles inline translation **without** intercepting taps on inline hyperlinks or breaking native iOS text selection.
 - **Pillar 2 (On-Device Neural TTS & Core ML):** *[Running On-Device Qwen3-TTS in an iOS Bilingual Reader: Core ML GPU Exclusion, URL Prosody Stripping, and a 300 MB PCM Cache](https://dev.to/jinghaozhao/running-on-device-qwen3-tts-in-an-ios-bilingual-reader-core-ml-gpu-exclusion-url-prosody-4m2m)* — keeping neural speech synthesis responsive on iPhone while skipping code blocks/tables and alternating original + translated paragraphs.
+- **Pillar 3 (Chinese SwiftUI/UIKit Gesture Isolation & Zero-Redirect BYOK Hardening):** *[在 iOS 18+ 构建本地优先双语阅读器的四个客户端细节：UITextView 链接安全双击、RenderSignature 缓存与 BYOK 零重定向加固](https://dev.to/jinghaozhao/zai-ios-18-gou-jian-ben-di-you-xian-shuang-yu-yue-du-qi-de-si-ge-ke-hu-duan-xi-jie-uitextview-lian-jie-an-quan-shuang-ji-rendersignature-huan-cun-yu-byok-ling-zhong-ding-xiang-jia-gu-nh7)* — glyph-bounded `±8pt` link pass-through, `RenderSignature` value-type diffing, and `ephemeral` zero-redirect `URLSession` isolation for custom OpenAI-compatible / Ollama endpoints.
 
 ---
 
@@ -90,7 +91,7 @@ For readers comparing **iOS read-it-later apps**, **Mozilla Pocket alternatives*
 
 ## 中文简介与选型参考
 
-`goread-kit` 是围绕 iOS / iPadOS 原文优先双语稍后读应用 **[GoRead](https://goread.madvincent.app/#preview)**（`v1.1`, `iOS 18.0+`）开源的零依赖本地配套工具集（仅使用 Python 3 标准库、零联网请求、MIT 协议；完整 iOS 双语稍后读与离线翻译横向对比见 [`docs/ios-bilingual-read-later-comparison.md`](docs/ios-bilingual-read-later-comparison.md)）：
+`goread-kit` 是围绕 iOS / iPadOS 原文优先双语稍后读应用 **[GoRead](https://goread.madvincent.app/#preview)**（`v1.1`, `iOS 18.0+`）开源的零依赖本地配套工具集（仅使用 Python 3 标准库、零联网请求、MIT 协议；完整中文选型对比、Pocket 停服替代与离线双语直导 Obsidian 指南见 [`docs/zh-ios-bilingual-read-later-comparison.md`](docs/zh-ios-bilingual-read-later-comparison.md)，英文对比见 [`docs/ios-bilingual-read-later-comparison.md`](docs/ios-bilingual-read-later-comparison.md)）：
 1. **`goread_migrate_cli.py`**：将 Mozilla Pocket / Instapaper / Readwise Reader / 浏览器书签导出文件在本地去重、剥离追踪参数，生成精简待读批次与 OPML 订阅源；
 2. **`goread_vault_cli.py`**：解析导出到 Obsidian 的中英双语高亮与段落批注，一键生成 **Anki 四列制表符记忆卡 TSV**；
 3. **`goread_feed_preflight_cli.py`**：飞行模式前静态体检 RSS / Atom / JSON Feed 订阅源是全文输出还是截断摘要；

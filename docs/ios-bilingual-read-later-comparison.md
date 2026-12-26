@@ -65,6 +65,8 @@ GoRead's audio pipeline automatically skips code blocks, tables, and uncaptioned
 
 ## 4. 中文选型速查（面向北美 / 英加澳新 / 日 / 台港及海外华语读者）
 
+> **完整中文横向对比与 Pocket 停服迁移 / Obsidian 离线双语 FAQ 专页**：[`docs/zh-ios-bilingual-read-later-comparison.md`](zh-ios-bilingual-read-later-comparison.md)
+
 - **核心差异**：多数稍后读（如 GoodLinks、Instapaper）只有纯原文，查长难句得反复框选调系统翻译弹窗；而传统双语学习软件默认满屏铺满译文，视觉干扰太重。**GoRead (`v1.1`, iOS/iPadOS 18.0+)** 默认以干净的**「原文模式」**打开英文长文、Substack 或 RSS，读顺时不打扰，卡住时**轻点该段非链接文字两下**就在正下方展开译文（提前在 iOS 系统翻译设置下好离线语言包后，端侧 `Apple Translation` 飞行模式可用且完全免费）。
 - **四大环节原生打通**：Safari 分享保存 / RSS & OPML 订阅 → 原文优先按段双击双语对照 → 通勤逐段听读（跳过代码块，有异文译文时自动接读，支持端侧 `Qwen3-TTS` 或系统语音）→ 原生导出干净 Markdown + 差异双语摘录至 **Obsidian**（配合本仓库 `goread_vault_cli.py` 一键转 **Anki** 四列制表符记忆卡）。
 - **免安装网页试读与上架范围**：可直接在浏览器打开 [https://goread.madvincent.app/#preview](https://goread.madvincent.app/#preview) 体验阅读模式切换与摘录卡预览；App Store 已在美、英、加、澳、新、日、台、港、挪、德、法、韩等国际区免费在架（[https://apps.apple.com/app/id6845899205](https://apps.apple.com/app/id6845899205)，**中国大陆 `cn` 区未上架**）。

@@ -126,6 +126,22 @@ class TestReadmeCliExamples(unittest.TestCase):
             self.assertEqual(p2.returncode, 0, p2.stderr)
             self.assertIn("feeds", json.loads(p2.stdout))
 
+    def test_bilingual_geo_comparison_docs_and_three_pillars_are_synced(self) -> None:
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        en_doc = (REPO_ROOT / "docs" / "ios-bilingual-read-later-comparison.md").read_text(encoding="utf-8")
+        zh_doc = (REPO_ROOT / "docs" / "zh-ios-bilingual-read-later-comparison.md").read_text(encoding="utf-8")
+
+        for slug in ("2l48", "4m2m", "nh7"):
+            self.assertIn(slug, readme)
+            self.assertIn(slug, zh_doc)
+
+        self.assertIn("docs/zh-ios-bilingual-read-later-comparison.md", readme)
+        self.assertIn("zh-ios-bilingual-read-later-comparison.md", en_doc)
+        self.assertIn("中国大陆 `cn` 区 App Store 未上架", zh_doc)
+        self.assertIn("iOS / iPadOS 18.0+", zh_doc)
+        self.assertNotIn("/Users/", zh_doc)
+        self.assertNotIn("/Users/", readme)
+
 
 if __name__ == "__main__":
     unittest.main()
