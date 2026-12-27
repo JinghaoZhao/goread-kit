@@ -148,6 +148,24 @@ class TestReadmeCliExamples(unittest.TestCase):
         self.assertNotIn("/Users/", zh_doc)
         self.assertNotIn("/Users/", readme)
 
+    def test_pyproject_console_entrypoints_and_zero_dependencies(self) -> None:
+        pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn('name = "goread-kit"', pyproject)
+        self.assertIn("dependencies = []", pyproject)
+        for cmd, mod_name in (
+            ("goread-migrate", "goread_migrate_cli"),
+            ("goread-vault", "goread_vault_cli"),
+            ("goread-feed-preflight", "goread_feed_preflight_cli"),
+        ):
+            self.assertIn(f'{cmd} = "cli.{mod_name}:main"', pyproject)
+            p = subprocess.run(
+                [sys.executable, "-c", f"import sys; sys.path.insert(0, {str(REPO_ROOT)!r}); from cli.{mod_name} import main; sys.argv=[{cmd!r}, '--help']; main()"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn("usage:", p.stdout.lower())
+
 
 if __name__ == "__main__":
     unittest.main()

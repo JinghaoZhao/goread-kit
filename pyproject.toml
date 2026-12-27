@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=77.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "goread-kit"
+version = "0.1.0"
+description = "Zero-dependency local-first CLI toolkit for bilingual read-later migration (Pocket/Instapaper), RSS/JSON Feed offline preflight, and Obsidian-to-Anki export."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [
+  { name = "Jinghao Zhao" }
+]
+keywords = [
+  "read-it-later",
+  "bilingual",
+  "rss",
+  "json-feed",
+  "pocket-alternative",
+  "instapaper",
+  "obsidian",
+  "anki",
+  "opml",
+  "ios",
+  "local-first"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Text Processing :: Markup :: Markdown",
+  "Topic :: Utilities"
+]
+dependencies = []
+
+[project.scripts]
+goread-migrate = "cli.goread_migrate_cli:main"
+goread-vault = "cli.goread_vault_cli:main"
+goread-feed-preflight = "cli.goread_feed_preflight_cli:main"
+
+[project.urls]
+Homepage = "https://goread.madvincent.app/#preview"
+Repository = "https://github.com/JinghaoZhao/goread-kit"
+Releases = "https://github.com/JinghaoZhao/goread-kit/releases"
+"iOS App Store" = "https://apps.apple.com/app/id6845899205"
+"Android Releases (Signed APK & Obtainium)" = "https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1"
+
+[tool.setuptools]
+packages = ["cli"]

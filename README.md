@@ -6,8 +6,21 @@ Built around **[GoRead](https://goread.madvincent.app/#preview)** (`v1.1`, iOS /
 
 - **Zero third-party Python dependencies** (Python 3.9+ standard library only)
 - **Zero network calls** (100% offline local file processing; privacy-safe `--stats` defaults)
+- **One-line execution via `uvx` or `pipx`** (`goread-migrate`, `goread-vault`, `goread-feed-preflight`) — or run directly with `python3` after cloning
 - **MIT Licensed**
 - **New — Full Architectural Comparison & Buyer FAQ:** [English Comparison (`GoRead` vs. `GoodLinks`, `Readwise Reader`, `Voicepaper`, `Feedglot`, `Obsidian Web Clipper`)](docs/ios-bilingual-read-later-comparison.md) · [中文横向对比与 Pocket 停服迁移 / Obsidian 离线双语指南](docs/zh-ios-bilingual-read-later-comparison.md)
+
+## Quick Run (No Clone Needed)
+
+```bash
+# Run any of the 3 CLIs directly with uvx (or install globally via pipx)
+uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-migrate --input ~/Downloads/ril_export.html --stats
+uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vault ~/Obsidian/MyVault/GoRead --stats
+uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-feed-preflight subscriptions.opml
+
+# Or install all three commands (goread-migrate, goread-vault, goread-feed-preflight) via pipx
+pipx install git+https://github.com/JinghaoZhao/goread-kit.git
+```
 
 ---
 
