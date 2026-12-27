@@ -139,6 +139,12 @@ class TestReadmeCliExamples(unittest.TestCase):
         self.assertIn("zh-ios-bilingual-read-later-comparison.md", en_doc)
         self.assertIn("中国大陆 `cn` 区 App Store 未上架", zh_doc)
         self.assertIn("iOS / iPadOS 18.0+", zh_doc)
+        for text in (readme, en_doc, zh_doc):
+            self.assertIn("https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1", text)
+            self.assertNotIn("goread.madvincent.app/android/", text)
+            self.assertNotIn("goread.madvincent.app/pocket-alternative/", text)
+        self.assertIn("Google Play Store listing is not yet live", en_doc)
+        self.assertIn("Google Play 商店页尚未上架", zh_doc)
         self.assertNotIn("/Users/", zh_doc)
         self.assertNotIn("/Users/", readme)
 

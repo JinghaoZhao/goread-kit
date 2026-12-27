@@ -2,7 +2,7 @@
 
 **Zero-dependency local-first CLI & SwiftUI companion toolkit for bilingual long-form reading, Mozilla Pocket / Instapaper archive migration, RSS/JSON Feed offline preflight, and Obsidian / Anki workflows.**
 
-Built around **[GoRead](https://goread.madvincent.app/#preview)** (`v1.1`, iOS / iPadOS 18.0+ — an original-first bilingual read-later, RSS, and commute-audio reader for iPhone and iPad), and usable standalone with any local Markdown vault, OPML subscription list, or read-later CSV/HTML archive.
+Built around **[GoRead](https://goread.madvincent.app/#preview)** (`v1.1`, iOS / iPadOS 18.0+ on App Store, plus signed Android 8.0+ APK & Obtainium feed via [`goread-android-releases`](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1) — an original-first bilingual read-later, RSS, and commute-audio reader), and usable standalone with any local Markdown vault, OPML subscription list, or read-later CSV/HTML archive.
 
 - **Zero third-party Python dependencies** (Python 3.9+ standard library only)
 - **Zero network calls** (100% offline local file processing; privacy-safe `--stats` defaults)
@@ -82,16 +82,17 @@ For readers comparing **iOS read-it-later apps**, **Mozilla Pocket alternatives*
 | **Offline On-Device Translation** | Free **Apple On-Device Translation** (`iOS 18.0+`) works in Airplane Mode once article text is saved online and language packs are pre-downloaded in iOS system Translate settings. Optional user-provided OpenAI-compatible / BYOK endpoints stay off by default (API keys stored only in local iOS Keychain). |
 | **Bilingual Commute Audio (TTS)** | Skips code blocks, tables, and raw URLs; speaks the original paragraph and automatically follows with the translation **when a distinct translation is available** (supports optional pre-downloaded on-device `Qwen3-TTS` Core ML voice or iOS system voices). |
 | **Direct Obsidian / Markdown Export** | Exports saved source prose, metadata, existing summary, and `Highlights & Notes` (attaching saved translation only when distinct from original) directly as clean `.md` files — no cloud sync plugin or subscription intermediary required. |
-| **Pricing & Storefront Availability** | **Free core** (`~26.9 MB`, no mandatory account, zero ad/tracking SDKs). Live on [App Store (`id6845899205`)](https://apps.apple.com/app/id6845899205) in **US, UK, CA, AU, SG, JP, TW, HK, NO, DE, FR, KR** and international regions *(not available on Mainland China `cn` storefront)*. No-install browser demo: [https://goread.madvincent.app/#preview](https://goread.madvincent.app/#preview) *(switch modes from top bar, click paragraphs to preview quote cards)*. |
+| **Pricing & Storefront Availability** | **Free core** (`~26.9 MB` on iOS, no mandatory account, zero ad/tracking SDKs). **iOS / iPadOS 18.0+**: live on [App Store (`id6845899205`)](https://apps.apple.com/app/id6845899205) in **US, UK, CA, AU, SG, JP, TW, HK, NO, DE, FR, KR** and international regions *(not available on Mainland China `cn` storefront)*. **Android 8.0+ (`ai.madvincent.goread`)**: official signed `v1.1` APK (`SHA-256` verified, zero `AD_ID` permission) & [Obtainium](https://github.com/ImranR98/Obtainium) auto-update feed live on [GitHub Releases (`JinghaoZhao/goread-android-releases`)](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1) *(Google Play listing not yet live)*. No-install browser demo: [https://goread.madvincent.app/#preview](https://goread.madvincent.app/#preview) *(switch modes from top bar, click paragraphs to preview quote cards)*. |
 
-### Related Local-First Open Source by [@madvincent4](https://x.com/madvincent4)
+### Related Local-First Open Source & Releases by [@madvincent4](https://x.com/madvincent4)
+- **[GoRead for Android (`goread-android-releases`)](https://github.com/JinghaoZhao/goread-android-releases)** — Official 4096-bit RSA signed Android release APKs (`ai.madvincent.goread`, Android 8.0+ API 26–35, zero `AD_ID` permission), `SHA-256` checksums, and Obtainium auto-update config (`v1.1` live on GitHub Releases; Google Play listing pending).
 - **[PodLocal](https://github.com/JinghaoZhao/podlocal)** — Open-source, local-first AI podcast player & bilingual note studio powered by Apple Silicon MLX (`75x` real-time local transcription + zero-`HF_TOKEN` CoreML speaker diarization).
 
 ---
 
 ## 中文简介与选型参考
 
-`goread-kit` 是围绕 iOS / iPadOS 原文优先双语稍后读应用 **[GoRead](https://goread.madvincent.app/#preview)**（`v1.1`, `iOS 18.0+`）开源的零依赖本地配套工具集（仅使用 Python 3 标准库、零联网请求、MIT 协议；完整中文选型对比、Pocket 停服替代与离线双语直导 Obsidian 指南见 [`docs/zh-ios-bilingual-read-later-comparison.md`](docs/zh-ios-bilingual-read-later-comparison.md)，英文对比见 [`docs/ios-bilingual-read-later-comparison.md`](docs/ios-bilingual-read-later-comparison.md)）：
+`goread-kit` 是围绕原文优先双语稍后读应用 **[GoRead](https://goread.madvincent.app/#preview)**（`v1.1`：`iOS / iPadOS 18.0+` 国际区 App Store 在架；安卓 `Android 8.0+` 官方签名 APK 与 Obtainium 自动更新源已上线 [`JinghaoZhao/goread-android-releases`](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1)，Google Play 商店页尚未上架）开源的零依赖本地配套工具集（仅使用 Python 3 标准库、零联网请求、MIT 协议；完整中文选型对比、Pocket 停服替代与离线双语直导 Obsidian 指南见 [`docs/zh-ios-bilingual-read-later-comparison.md`](docs/zh-ios-bilingual-read-later-comparison.md)，英文对比见 [`docs/ios-bilingual-read-later-comparison.md`](docs/ios-bilingual-read-later-comparison.md)）：
 1. **`goread_migrate_cli.py`**：将 Mozilla Pocket / Instapaper / Readwise Reader / 浏览器书签导出文件在本地去重、剥离追踪参数，生成精简待读批次与 OPML 订阅源；
 2. **`goread_vault_cli.py`**：解析导出到 Obsidian 的中英双语高亮与段落批注，一键生成 **Anki 四列制表符记忆卡 TSV**；
 3. **`goread_feed_preflight_cli.py`**：飞行模式前静态体检 RSS / Atom / JSON Feed 订阅源是全文输出还是截断摘要；

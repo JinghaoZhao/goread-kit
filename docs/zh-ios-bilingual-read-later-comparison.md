@@ -31,7 +31,7 @@
 | **直导 Obsidian / Markdown** | **原生导出 `.md` 文件（无需同步插件中转）**：直接导出已保存正文、元数据、已有摘要及 `Highlights & Notes`（**仅在译文与原文不同时附带已存译文**，配合本仓库 `goread_vault_cli.py` 一键转 **Anki** 四列记忆卡） | GoodLinks 支持自定义 Markdown 导出动作；Instapaper 偏网页归档 | 通过官方云端同步插件导入 Obsidian | 偏云端或第三方集成同步 | 需另配剪藏工具二次保存 | 直接将网页剪藏进本地或 iCloud 仓库 |
 | **RSS / Atom / JSON Feed 与 OPML** | 内置订阅与 OPML 导入（每次刷新检查前 15 条；常规 RSS 内联可译正文 `>= 200` 字符直接采用，不足且允许后台抓取时尝试补抓原网页；严守付费墙边界不绕过） | GoodLinks 内置本地 RSS；Instapaper 聚焦单篇网页收藏 | 完整云端 RSS、Newsletter 邮箱与 EPUB/PDF | 支持 RSS 与作者追踪 | 无内置 RSS 离线阅读器 | 需借助外部 RSS 转 Markdown 工具 |
 | **各方案最适合谁（各自优势）** | 适合追求**「默认纯原文专注精读 + 卡壳双击离线翻译 + 通勤双语听读 + 零插件直导 Obsidian」且免订阅**的 iPhone / iPad 读者 | **GoodLinks 胜在原生 macOS 客户端**、买断制与深度 Shortcuts 自动化；**Instapaper 胜在极简跨端网页收藏** | **胜在全平台云同步**（Web / iOS / Android / Kindle / PDF 重度批注体系） | **胜在纯英文高质量语音流跟读**与现代社交发现 | **胜在不存档、随开随看的临时网页浏览** | **胜在桌面端浏览器一键剪藏**直接入既有双链知识图谱 |
-| **系统门槛与费用** | **`iOS / iPadOS 18.0+`**（约 `26.9 MB`）· **核心阅读与端侧 Apple 翻译免费**（免注册账号，零广告追踪 SDK） | Instapaper 基础免费；GoodLinks 一次性买断 | 付费订阅制（年付折算约 `$7.99–$9.99/月`） | 免费增值 + 订阅制 | 基础免费 + AI 翻译配额制 | Clipper 免费（跨端同步视 iCloud / Obsidian Sync 而定） |
+| **系统门槛与费用** | **`iOS / iPadOS 18.0+`**（约 `26.9 MB`，端侧 Apple 翻译免费）+ **`Android 8.0+`** 官方签名 APK 与 Obtainium 源（[GitHub Releases `v1.1`](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1)，Google Play 尚未上架）· **核心阅读免费**（免注册账号，零广告追踪 SDK） | Instapaper 基础免费；GoodLinks 一次性买断 | 付费订阅制（年付折算约 `$7.99–$9.99/月`） | 免费增值 + 订阅制 | 基础免费 + AI 翻译配额制 | Clipper 免费（跨端同步视 iCloud / Obsidian Sync 而定） |
 
 ---
 
@@ -68,4 +68,5 @@ python3 cli/goread_vault_cli.py \
 ### 5. 在哪里可以免安装体验或下载 GoRead？支持哪些 App Store 地区？
 - **浏览器免安装互动试读**：[https://goread.madvincent.app/#preview](https://goread.madvincent.app/#preview)（网页预览支持通过顶部栏切换阅读模式、点击段落生成摘录卡；原生 iOS/iPadOS `v1.1` 支持段落非链接文字双击展开端侧译文与长按宣纸预览卡）
 - **App Store 跨区下载（`id6845899205`）**：[https://apps.apple.com/app/id6845899205](https://apps.apple.com/app/id6845899205) — 已在美（`us`）、英（`gb`）、加（`ca`）、澳（`au`）、新（`sg`）、日（`jp`）、港（`hk`）、台（`tw`）、挪（`no`）、德（`de`）、法（`fr`）、韩（`kr`）等国际区免费上架（**注：中国大陆 `cn` 区 App Store 未上架**）。
+- **Android 正式签名 APK 与 Obtainium 自动更新源（`v1.1`，包名 `ai.madvincent.goread`）**：[https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1) — 支持 `Android 8.0+`（API 26–35），提供官方 4096-bit 生产证书签名 APK、`SHA-256` 校验文件与 `obtainium-config.json`（无 `AD_ID` 广告标识权限；**当前仅通过 GitHub Releases / Obtainium 公开分发，Google Play 商店页尚未上架**；注：上文 Apple 设备端翻译与 Core ML `Qwen3-TTS` 仅适用于 iOS / iPadOS 端）。
 - **开源本地配套工具库（MIT）**：[https://github.com/JinghaoZhao/goread-kit](https://github.com/JinghaoZhao/goread-kit)
