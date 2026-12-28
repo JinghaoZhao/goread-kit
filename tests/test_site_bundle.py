@@ -63,6 +63,27 @@ class TestSiteBundle(unittest.TestCase):
         types = {node.get("@type") for node in payload.get("@graph", [])}
         self.assertEqual(types, {"TechArticle", "FAQPage"})
 
+        zh_path = SITE_DIR / "zh-ios-bilingual-read-later-obsidian.html"
+        self.assertTrue(zh_path.is_file())
+        zh_html = zh_path.read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", zh_html)
+        self.assertNotIn(" \u2013 ", zh_html)
+        self.assertNotRegex(zh_html, r"transition\s*:\s*all")
+        self.assertNotIn("goread.madvincent.app/android", zh_html)
+        self.assertNotIn("goread.madvincent.app/pocket-alternative", zh_html)
+        self.assertIn("cn", zh_html)
+        self.assertIn("Google Play 尚未上架", zh_html)
+        self.assertIn('hreflang="en"', zh_html)
+        m_zh = re.search(
+            r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
+            zh_html,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(m_zh)
+        zh_payload = json.loads(m_zh.group(1))
+        zh_types = {node.get("@type") for node in zh_payload.get("@graph", [])}
+        self.assertEqual(zh_types, {"TechArticle", "FAQPage"})
+
     def test_llms_txt_sitemap_and_robots_exist_with_honest_claims(self) -> None:
         llms = (SITE_DIR / "llms.txt").read_text(encoding="utf-8")
         sitemap = (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket 停服后的 iOS 双语稍后读选型指南：离线 Apple 翻译、通勤双语听读与直导 Obsidian 横向对比</title>
+  <meta name="description" content="客观对比 GoRead v1.1、Readwise Reader、GoodLinks、Instapaper、Safari 沉浸式翻译与 Obsidian Web Clipper 在分段双语阅读、飞行模式离线翻译、通勤双语听读与本地 Markdown 导出上的真实边界。">
+  <link rel="canonical" href="https://zhaojinghao.com/goread-kit/zh-ios-bilingual-read-later-obsidian.html">
+  <link rel="alternate" hreflang="en" href="https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html">
+  <link rel="alternate" hreflang="zh" href="https://zhaojinghao.com/goread-kit/zh-ios-bilingual-read-later-obsidian.html">
+  <link rel="alternate" hreflang="x-default" href="https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Pocket 停服后的 iOS 双语稍后读选型指南：离线 Apple 翻译、通勤双语听读与直导 Obsidian 横向对比",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-28",
+        "dateModified": "2026-12-28",
+        "author": {
+          "@type": "Person",
+          "name": "Jinghao Zhao",
+          "url": "https://github.com/JinghaoZhao"
+        },
+        "url": "https://zhaojinghao.com/goread-kit/zh-ios-bilingual-read-later-obsidian.html",
+        "description": "针对外语技术长文、Substack 与 RSS 读者，横向对比 GoRead v1.1、Readwise Reader、GoodLinks、Instapaper、Safari + 沉浸式翻译与 Obsidian Web Clipper 的离线双语精读与本地笔记导出方案。"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "iOS 上有没有不用拼凑插件，就能离线逐段翻译并直接导出 Markdown 到 Obsidian 的稍后读应用？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GoRead v1.1（iOS / iPadOS 18.0+）原生集成了这四步：联网抓取保存完整网页或 RSS 正文后默认以纯净英文原文打开，遇到长难句双击该段文字即可在段下展开译文（在系统翻译设置提前下好双语语言包后，开启飞行模式也可调用免费 Apple 端侧翻译），读完可直接导出含 YAML 元数据、正文与双语高亮批注的 .md 文件至本地 Obsidian 文件夹，无需注册云端账号或安装付费同步插件。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Pocket 停服后，以前收藏的几千条未读书签怎么迁移到新阅读器或 Obsidian？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "可以使用免上传的浏览器本地工具台 zhaojinghao.com/goread-kit/（或零依赖命令行 goread-migrate）在本地自动剔除已归档条目和 utm_*、fbclid 等追踪参数，按 10 至 25 篇小批次导出便携 Markdown 待读清单与推断出的 Substack / Medium OPML 订阅文件，避免把几千条陈年旧链接一次性塞进新应用造成积灰。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "GoRead 目前在哪些地区和系统上架？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "iOS 与 iPadOS 18.0+ 版已在美、英、加、澳、新、日及港台等国际区 App Store（id6845899205）免费在架，中国大陆（cn）区 App Store 未上架。Android 8.0+ 官方 4096-bit RSA 签名 v1.1 APK 与 Obtainium 自动更新源已发布于 GitHub Releases（JinghaoZhao/goread-android-releases），Google Play 商店页尚未上架。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #F5F8F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #EBF1EE;
+      --ink: #101D19;
+      --muted: #465A54;
+      --border: #CFDCD7;
+      --accent: #0E6851;
+      --accent-hover: #094F3D;
+      --warn-ink: #7A4100;
+      --warn-bg: #FDF3E4;
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --text-heading: 1.375rem;
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(245, 248, 246, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+    }
+
+    .nav-links a {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
+    }
+
+    h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      line-height: 1.26;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      max-width: 34ch;
+    }
+
+    h2 {
+      margin: 2.35rem 0 0.75rem;
+      font-size: var(--text-heading);
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    p, li {
+      font-size: var(--text-body);
+      color: var(--ink);
+      max-width: 65ch;
+    }
+
+    p.muted {
+      color: var(--muted);
+    }
+
+    ul {
+      padding-left: 1.25rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    .callout {
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+      padding: 0.9rem 1.1rem;
+      border-radius: 9px;
+      font-size: var(--text-sm);
+      max-width: 72ch;
+      margin: 1.25rem 0 2rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 1.25rem 0 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      font-size: var(--text-sm);
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.8rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+      max-width: none;
+    }
+
+    th {
+      background-color: var(--surface-subtle);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td.highlight-col, th.highlight-col {
+      background-color: rgba(14, 104, 81, 0.05);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      background-color: var(--surface-subtle);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .cta-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      margin-top: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .cta-box p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+    }
+
+    .primary-btn {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem 1.25rem 2.5rem;
+      max-width: 1060px;
+      margin: 0 auto;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">goread-kit</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./#workbench">本地网页工具台</a>
+        <a href="#matrix">6 套方案对比表</a>
+        <a href="#offline-steps">离线翻译条件</a>
+        <a href="ios-bilingual-read-later-obsidian.html">English Guide</a>
+        <a href="https://github.com/JinghaoZhao/goread-kit">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Pocket 停服后的 iOS 双语稍后读选型：离线 Apple 翻译、通勤双语听读与直导 Obsidian 对比</h1>
+    <p class="muted">
+      更新于 2026 年 12 月 28 日 · 面向常读英文技术博客、Substack、研报与 RSS 的海外华人及港台读者 · <a href="ios-bilingual-read-later-obsidian.html">Read in English</a>
+    </p>
+
+    <p>
+      每天在手机上读长篇英文技术文章或 Substack 专栏的读者，在 Mozilla Pocket 停服后往往卡在同一个两难问题里：传统稍后读应用（如 GoodLinks、Instapaper、Readwise Reader）离线排版干净，但都是纯单语，遇到长难句只能选中弹系统小词典或联网调云端指令；而浏览器双语插件一断网进地铁或上飞机就罢工，还保留着满屏网页弹窗与导航栏。
+    </p>
+    <p>
+      下表把目前主流的 6 套 iOS 阅读与笔记沉淀方案放在同一张表里，如实列出各自擅长的地方与各自做不到的硬边界。
+    </p>
+
+    <div class="callout">
+      利益相关与边界声明：本文作者独立开发了 <a href="https://goread.madvincent.app/#preview">GoRead v1.1</a> 与 MIT 开源配套工具集 <a href="https://github.com/JinghaoZhao/goread-kit">goread-kit</a>。GoRead 的系统门槛（iOS/iPadOS 18.0+）、飞行模式离线翻译的三项前置准备、无自建云端多设备同步服务器、中国大陆（cn）区 App Store 未上架及 Google Play 商店页尚未上架等限制均在下方如实列出。
+    </div>
+
+    <h2 id="matrix">6 套 iOS 英文长文阅读与 Obsidian 沉淀方案客观对比</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>选型维度</th>
+            <th class="highlight-col">GoRead v1.1</th>
+            <th>Readwise Reader</th>
+            <th>GoodLinks</th>
+            <th>Instapaper</th>
+            <th>Safari + 沉浸式翻译</th>
+            <th>Obsidian Web Clipper</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>默认阅读姿态与分段双语</td>
+            <td class="highlight-col">默认纯净英文原文，卡住时双击该段非链接文字在段下展开译文（按篇独立记忆阅读模式；1.1 长按已译段落可预览宣纸摘录卡）</td>
+            <td>单语阅读界面，翻译依赖联网调用 Ghostreader 提示词</td>
+            <td>干净单语排版，依赖系统划词菜单临时查译</td>
+            <td>干净单语排版，无内置段落双语对照</td>
+            <td>在原网页 DOM 内插入双语段落，保留原站杂讯</td>
+            <td>直接剪藏进笔记库，非移动端精读界面</td>
+          </tr>
+          <tr>
+            <td>飞行模式离线翻译</td>
+            <td class="highlight-col">联网保存全文并在 iOS 系统提前下好对应语言包后，可调用免费 Apple 端侧翻译离线逐段对照</td>
+            <td>支持离线看原文，云端 AI 翻译需联网</td>
+            <td>离线看原文，系统弹窗翻译结果不保存在段落下方</td>
+            <td>仅离线缓存原文</td>
+            <td>依赖实时网页与联网翻译接口</td>
+            <td>仅本地保存 Markdown，无离线翻译引擎</td>
+          </tr>
+          <tr>
+            <td>通勤双语交替听读</td>
+            <td class="highlight-col">自动跳过代码块、表格与裸网址；存在不同译文时按「一段原文 + 一段译文」交替朗读（支持可选 Qwen3-TTS 端侧语音或系统语音）</td>
+            <td>高质量云端单语朗读</td>
+            <td>系统单语朗读</td>
+            <td>单语朗读播放列表</td>
+            <td>无离线双语交替音频队列</td>
+            <td>无内置朗读</td>
+          </tr>
+          <tr>
+            <td>直导本地 Obsidian 笔记</td>
+            <td class="highlight-col">无需注册账号或装付费云同步插件，直接导出含 YAML 元数据、正文与双语高亮批注的本地 .md 文件</td>
+            <td>官方云同步插件体验成熟（需付费订阅）</td>
+            <td>支持自定义导出动作与快捷指令（单语）</td>
+            <td>需借助第三方导出或 CSV</td>
+            <td>需手动复制粘贴</td>
+            <td>原生写入本地库（单语原文）</td>
+          </tr>
+          <tr>
+            <td>账号、费用与上架范围</td>
+            <td class="highlight-col">免注册，核心免费（约 26.9 MB）。iOS/iPadOS 18.0+ 已在美、英、加、澳、新、日及港台等国际区 App Store 上架（中国大陆 cn 区未上架）；Android 8.0+ 签名 APK 与 Obtainium 源已发 GitHub Releases（Google Play 尚未上架）</td>
+            <td>强制账号，试用期后按月或按年订阅（全平台云同步）</td>
+            <td>免账号，一次性买断（含原生 macOS 客户端）</td>
+            <td>需注册账号，基础免费</td>
+            <td>基础免费，高阶模型按月订阅</td>
+            <td>免费开源浏览器扩展</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>什么时候你反而更适合选 Readwise Reader 或 GoodLinks？</h2>
+    <ul>
+      <li><strong>优先选 Readwise Reader</strong>：如果你重度依赖桌面网页端、Kindle 划线自动汇总以及多设备后台云端实时同步到 Obsidian，且愿意为此支付月费。</li>
+      <li><strong>优先选 GoodLinks</strong>：如果你平时完全不需要双语对照，只想买断一款同时拥有 iPhone、iPad 和原生 macOS 桌面客户端的纯粹单语稍后读工具。</li>
+      <li><strong>优先选 GoRead v1.1</strong>：如果你读外文长文时希望「先自己看英文原文、只有卡住那一段才双击展开中文核对」，经常在地铁或航班上离线看文章、通勤路上听「一段英文 + 一段中文」交替音频，并且想免账号直接把双语划线和批注导成干净的 <code>.md</code> 放进 Obsidian。</li>
+    </ul>
+
+    <h2 id="offline-steps">飞行模式下离线翻译生效的三项前置条件</h2>
+    <p>
+      任何阅读器在断网后都抓不到尚未缓存的网页全文，也下不了系统缺失的端侧语音或翻译模型权重。登机或进地铁前请确认以下三步：
+    </p>
+    <ul>
+      <li>在联网状态下先将文章完整保存到本地（对于 RSS 或 JSON Feed 订阅源，可先丢进 <a href="./#workbench">本地网页工具台</a> 检查订阅源内嵌正文是否达到 <code>&gt;= 200</code> 字符，避免只存下两行摘要导语）。</li>
+      <li>在 GoRead 内将翻译引擎选为 <strong>Apple Translation</strong>（可选的自定义 OpenAI 兼容接口或局域网自建 Ollama 默认关闭，API 密钥仅保存在 iOS Keychain 中，调用时需要将段落发往你配置的服务器）。</li>
+      <li>在 Wi-Fi 下提前进入 iOS 系统「设置 → App → 翻译 → 已下载的语言」，把英文与中文语言包下载到手机本地。</li>
+    </ul>
+
+    <h2>免安装迁出旧 Pocket 书签并把 Obsidian 双语笔记转成 Anki 记忆卡</h2>
+    <p>
+      如果你手里还有以前从 Pocket 导出的 <code>ril_export.html</code> 或 Instapaper CSV，直接打开 <a href="./#workbench">goread-kit 浏览器本地工具台</a>（全程在本地浏览器解析，零文件上传）：
+    </p>
+    <ul>
+      <li>切到 <strong>Pocket &amp; Instapaper migrator</strong>，自动剔除已读归档条目与 <code>utm_*</code>、<code>fbclid</code> 追踪尾巴，先挑出最近 10 篇未读好文生成便携 <code>unread-queue.md</code> 待读清单与推断出的 Substack <code>.opml</code> 订阅源。</li>
+      <li>读完文章导出 Markdown 笔记到 Obsidian 后，切到 <strong>Obsidian to Anki TSV</strong>，即可把双段双语高亮与个人批注一键转成四列制表符分隔的 <code>goread-anki-cards.tsv</code> 导入 Anki 复习。</li>
+    </ul>
+
+    <div class="cta-box">
+      <div>
+        <h2>免安装在线试读或下载安装</h2>
+        <p>
+          网页试读版支持在顶栏切换阅读模式、点击段落预览宣纸摘录卡；完整双击单段端侧离线翻译与双语听读请前往 <a href="https://apps.apple.com/app/id6845899205">国际区 App Store（iOS/iPadOS 18.0+，不含 cn 区）</a> 或 <a href="https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1">GitHub Releases / Obtainium（Android 8.0+ 签名包）</a>。
+        </p>
+      </div>
+      <a class="primary-btn" href="https://goread.madvincent.app/#preview">打开网页互动试读</a>
+    </div>
+  </main>
+
+  <footer>
+    <span>MIT 开源协议 · <a href="./">返回 goread-kit 本地工具台</a> · 作者：<a href="https://github.com/JinghaoZhao">Jinghao Zhao</a> (<a href="https://x.com/madvincent4">@madvincent4</a>)</span>
+    <span><a href="ios-bilingual-read-later-obsidian.html">English Guide</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/JinghaoZhao/goread-kit">GitHub</a></span>
+  </footer>
+</body>
+</html>

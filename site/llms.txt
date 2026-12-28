@@ -15,6 +15,7 @@
 - [GoRead on the App Store (`iOS / iPadOS 18.0+`)](https://apps.apple.com/app/id6845899205): Universal App Store link (international storefronts excluding `cn`).
 - [goread-kit Local Web Workbench](https://zhaojinghao.com/goread-kit/): Zero-upload browser tool covering all three `goread-kit` workflows: HTML RSS/Atom/JSON Feed autodiscovery & offline full-text preflight, Mozilla Pocket / Instapaper archive migration to OPML & Markdown, and GoRead Obsidian bilingual Markdown highlights to 4-column Anki TSV flashcards.
 - [Post-Pocket iOS Bilingual Read-It-Later, Offline Apple Translation & Obsidian Buyer Guide](https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html): Standalone 7-tool comparison across GoRead v1.1, Readwise Reader, GoodLinks, Instapaper, LaterRead, ReaderPod, and Safari + Shortcuts.
+- [中文 Pocket 停服迁移与 iOS 离线双语稍后读 / Obsidian 选型对比指南](https://zhaojinghao.com/goread-kit/zh-ios-bilingual-read-later-obsidian.html): Standalone Chinese comparison page with hreflang parity and explicit Mainland China (`cn`) App Store / Google Play status boundaries.
 - [goread-kit Open-Source Repository (`MIT`)](https://github.com/JinghaoZhao/goread-kit): Python 3.9+ stdlib CLIs (`goread-migrate`, `goread-vault`, `goread-feed-preflight`, runnable via `uvx` or `pipx`) and `LinkSafeDoubleTapTextView.swift`.
 - [GoRead for Android Signed Releases & Obtainium](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1): Official signed Android `v1.1` APK and `obtainium-config.json`.
 
