@@ -310,6 +310,27 @@ class OPMLAuditReport:
     feed_urls: list[tuple[str, str]] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class DiscoveredFeedLink:
+    feed_type: str  # "rss2" | "atom" | "json_feed" | "xml_feed"
+    mime_type: str
+    title: str
+    raw_href: str
+    resolved_url: str | None
+
+
+@dataclass(frozen=True)
+class HTMLDiscoveryReport:
+    path: str
+    page_title: str
+    base_url: str
+    total_alternate_feed_tags: int
+    resolved_http_feeds: int
+    unique_http_feeds: int
+    unresolved_relative_feeds: int
+    discovered: list[DiscoveredFeedLink] = field(default_factory=list)
+
+
 def _local_name(tag: str) -> str:
     if "}" in tag:
         return tag.rsplit("}", 1)[1].lower()
@@ -680,21 +701,211 @@ def parse_opml_root(path: str, root: ET.Element) -> OPMLAuditReport:
     )
 
 
+_FEED_MIME_KIND_MAP: dict[str, str] = {
+    "application/rss+xml": "rss2",
+    "application/rdf+xml": "rss2",
+    "text/rss+xml": "rss2",
+    "application/atom+xml": "atom",
+    "text/atom+xml": "atom",
+    "application/feed+json": "json_feed",
+    "application/json": "json_feed",
+    "application/xml": "xml_feed",
+    "text/xml": "xml_feed",
+}
+
+
+class _HTMLFeedAutodiscoveryParser(html.parser.HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.in_title = False
+        self.title_chunks: list[str] = []
+        self.base_href = ""
+        self.raw_links: list[tuple[str, str, str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        lower_tag = tag.lower()
+        attr_map = {k.lower(): (v or "").strip() for k, v in attrs if k}
+        if lower_tag == "title":
+            self.in_title = True
+            return
+        if lower_tag == "base" and not self.base_href:
+            href = attr_map.get("href", "")
+            if href:
+                self.base_href = href
+            return
+        if lower_tag != "link":
+            return
+        rel_tokens = {tok.lower() for tok in attr_map.get("rel", "").split() if tok}
+        if "alternate" not in rel_tokens:
+            return
+        raw_type = attr_map.get("type", "").split(";", 1)[0].strip().lower()
+        kind = _FEED_MIME_KIND_MAP.get(raw_type)
+        if kind is None:
+            return
+        href = attr_map.get("href", "")
+        if not href:
+            return
+        # Exclude non-feed application/json endpoints (WordPress wp-json REST / oEmbed)
+        if re.search(r"wp-json|oembed", href, re.IGNORECASE):
+            return
+        if raw_type == "application/json" and not re.search(
+            r"feed|json", href, re.IGNORECASE
+        ):
+            return
+        self.raw_links.append((kind, raw_type, attr_map.get("title", ""), href))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "title":
+            self.in_title = False
+
+    def handle_data(self, data: str) -> None:
+        if self.in_title:
+            self.title_chunks.append(data)
+
+
+def discover_html_feeds(
+    path: str,
+    raw_html: str,
+    source_url_override: str = "",
+) -> HTMLDiscoveryReport:
+    """Offline <link rel=\"alternate\"> RSS/Atom/JSON Feed autodiscovery for saved HTML pages."""
+    parser = _HTMLFeedAutodiscoveryParser()
+    parser.feed(raw_html)
+    page_title = re.sub(r"\s+", " ", "".join(parser.title_chunks)).strip()
+    effective_base = source_url_override.strip()
+    if parser.base_href:
+        resolved_base = resolve_web_url(parser.base_href, base_url=effective_base)
+        if resolved_base:
+            effective_base = resolved_base
+
+    discovered: list[DiscoveredFeedLink] = []
+    seen_keys: set[str] = set()
+    resolved_count = 0
+    unresolved_rel = 0
+
+    for kind, mime, link_title, raw_href in parser.raw_links:
+        resolved = resolve_web_url(raw_href, base_url=effective_base)
+        if resolved is not None:
+            resolved_count += 1
+            norm_key = normalize_feed_url_key(resolved)
+            if norm_key in seen_keys:
+                continue
+            seen_keys.add(norm_key)
+        else:
+            split = urllib.parse.urlsplit(raw_href)
+            if not split.scheme:
+                unresolved_rel += 1
+        eff_title = link_title or page_title
+        discovered.append(
+            DiscoveredFeedLink(
+                feed_type=kind,
+                mime_type=mime,
+                title=eff_title,
+                raw_href=raw_href,
+                resolved_url=resolved,
+            )
+        )
+
+    return HTMLDiscoveryReport(
+        path=path,
+        page_title=page_title,
+        base_url=effective_base,
+        total_alternate_feed_tags=len(parser.raw_links),
+        resolved_http_feeds=resolved_count,
+        unique_http_feeds=len(seen_keys),
+        unresolved_relative_feeds=unresolved_rel,
+        discovered=discovered,
+    )
+
+
+def _xml_attr_escape(s: str) -> str:
+    return (
+        (s or "")
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+        .replace("'", "&apos;")
+    )
+
+
+def build_discovered_opml(
+    reports: Iterable[FeedAuditReport | OPMLAuditReport | HTMLDiscoveryReport],
+) -> str:
+    """Emit deduplicated OPML 2.0 outlines collected across audited HTML/OPML/Feed files."""
+    seen: set[str] = set()
+    pairs: list[tuple[str, str, str]] = []
+    for rep in reports:
+        if isinstance(rep, HTMLDiscoveryReport):
+            for d in rep.discovered:
+                if d.resolved_url:
+                    nk = normalize_feed_url_key(d.resolved_url)
+                    if nk not in seen:
+                        seen.add(nk)
+                        pairs.append((d.title or d.resolved_url, d.resolved_url, rep.base_url))
+        elif isinstance(rep, OPMLAuditReport):
+            for t, u in rep.feed_urls:
+                if u:
+                    nk = normalize_feed_url_key(u)
+                    if nk not in seen:
+                        seen.add(nk)
+                        pairs.append((t or u, u, ""))
+        elif isinstance(rep, FeedAuditReport):
+            if rep.feed_source_url:
+                resolved = resolve_web_url(rep.feed_source_url)
+                if resolved:
+                    nk = normalize_feed_url_key(resolved)
+                    if nk not in seen:
+                        seen.add(nk)
+                        pairs.append((rep.feed_title or resolved, resolved, ""))
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<opml version="2.0">',
+        "  <head>",
+        "    <title>GoRead Discovered Feeds</title>",
+        "  </head>",
+        "  <body>",
+    ]
+    for title, xml_url, html_url in pairs:
+        t = _xml_attr_escape(title)
+        u = _xml_attr_escape(xml_url)
+        attrs = f'type="rss" text="{t}" title="{t}" xmlUrl="{u}"'
+        if html_url and is_http_url(html_url):
+            attrs += f' htmlUrl="{_xml_attr_escape(html_url)}"'
+        lines.append(f"    <outline {attrs}/>")
+    lines.append("  </body>")
+    lines.append("</opml>")
+    return "\n".join(lines) + "\n"
+
+
 def audit_file(
     path: str,
     max_items: int = DEFAULT_MAX_ITEMS,
     source_url_override: str = "",
-) -> FeedAuditReport | OPMLAuditReport:
-    with open(path, "r", encoding="utf-8-sig") as fh:
+) -> FeedAuditReport | OPMLAuditReport | HTMLDiscoveryReport:
+    with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
         raw_text = fh.read()
 
     stripped = raw_text.lstrip()
+    if re.match(r"<!doctype\s+html\b|<html[\s>]", stripped, re.IGNORECASE):
+        return discover_html_feeds(path, stripped, source_url_override=source_url_override)
+
     if stripped.startswith("{"):
         feed_title, feed_url, raw_items = _parse_json_feed(stripped)
         format_kind = "json_feed"
     else:
-        root = ET.fromstring(stripped)
+        try:
+            root = ET.fromstring(stripped)
+        except ET.ParseError:
+            if re.search(r"<(?:head|body|link)\b", stripped, re.IGNORECASE):
+                return discover_html_feeds(
+                    path, stripped, source_url_override=source_url_override
+                )
+            raise
         root_name = _local_name(root.tag)
+        if root_name == "html":
+            return discover_html_feeds(path, stripped, source_url_override=source_url_override)
         if root_name == "opml":
             return parse_opml_root(path, root)
         if root_name == "feed":
@@ -761,11 +972,12 @@ def audit_file(
 
 
 def report_to_dict(
-    reports: Iterable[FeedAuditReport | OPMLAuditReport],
+    reports: Iterable[FeedAuditReport | OPMLAuditReport | HTMLDiscoveryReport],
     show_urls: bool = False,
 ) -> dict[str, object]:
     feeds_out: list[dict[str, object]] = []
     opmls_out: list[dict[str, object]] = []
+    html_out: list[dict[str, object]] = []
 
     for rep in reports:
         if isinstance(rep, FeedAuditReport):
@@ -802,6 +1014,30 @@ def report_to_dict(
             else:
                 entry["urls_redacted"] = True
             feeds_out.append(entry)
+        elif isinstance(rep, HTMLDiscoveryReport):
+            h_entry: dict[str, object] = {
+                "file": os.path.basename(rep.path),
+                "total_alternate_feed_tags": rep.total_alternate_feed_tags,
+                "resolved_http_feeds": rep.resolved_http_feeds,
+                "unique_http_feeds": rep.unique_http_feeds,
+                "unresolved_relative_feeds": rep.unresolved_relative_feeds,
+            }
+            if show_urls:
+                h_entry["page_title"] = rep.page_title
+                h_entry["base_url"] = rep.base_url
+                h_entry["discovered_feeds"] = [
+                    {
+                        "feed_type": d.feed_type,
+                        "mime_type": d.mime_type,
+                        "title": d.title,
+                        "raw_href": d.raw_href,
+                        "resolved_url": d.resolved_url,
+                    }
+                    for d in rep.discovered
+                ]
+            else:
+                h_entry["urls_redacted"] = True
+            html_out.append(h_entry)
         else:
             opml_entry: dict[str, object] = {
                 "file": os.path.basename(rep.path),
@@ -821,7 +1057,7 @@ def report_to_dict(
                 opml_entry["urls_redacted"] = True
             opmls_out.append(opml_entry)
 
-    return {
+    out: dict[str, object] = {
         "tool": "goread_feed_preflight_cli",
         "estimator_note": (
             "Python stdlib approximation of GoRead FeedParser.swift + "
@@ -835,10 +1071,13 @@ def report_to_dict(
         "feeds": feeds_out,
         "opml_files": opmls_out,
     }
+    if html_out:
+        out["html_pages"] = html_out
+    return out
 
 
 def format_human_summary(
-    reports: list[FeedAuditReport | OPMLAuditReport],
+    reports: list[FeedAuditReport | OPMLAuditReport | HTMLDiscoveryReport],
     show_urls: bool = False,
 ) -> str:
     lines: list[str] = [
@@ -901,6 +1140,26 @@ def format_human_summary(
                     )
             lines.append("")
         else:
+            if isinstance(rep, HTMLDiscoveryReport):
+                lines.append(f"[HTML Feed Autodiscovery] {base}")
+                lines.append(
+                    f"  <link rel=\"alternate\"> feed tags: {rep.total_alternate_feed_tags} "
+                    f"| resolved HTTP(S): {rep.resolved_http_feeds} "
+                    f"| unique: {rep.unique_http_feeds} "
+                    f"| unresolved relative: {rep.unresolved_relative_feeds}"
+                )
+                if rep.unresolved_relative_feeds > 0:
+                    lines.append(
+                        "  -> Pass --source-url https://site.example to resolve relative feed hrefs."
+                    )
+                if show_urls:
+                    for d in rep.discovered:
+                        target = d.resolved_url or f"(unresolved relative: {d.raw_href})"
+                        lines.append(
+                            f"    - [{d.feed_type}] {d.title or '(untitled)'}: {target}"
+                        )
+                lines.append("")
+                continue
             lines.append(f"[OPML] {base}")
             lines.append(
                 f"  feed outlines: {rep.total_feed_outlines} | valid HTTP(S): {rep.valid_http_feeds} "
@@ -933,7 +1192,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "inputs",
         nargs="+",
-        help="Path(s) to local RSS (.xml), Atom (.atom/.xml), JSON Feed (.json), or OPML (.opml) files.",
+        help="Path(s) to local RSS (.xml), Atom (.atom/.xml), JSON Feed (.json), OPML (.opml), or saved HTML (.html) files.",
+    )
+    parser.add_argument(
+        "--opml-out",
+        default="",
+        help="Optional path to write deduplicated OPML 2.0 outlines discovered from input HTML/OPML/Feed files.",
     )
     parser.add_argument(
         "--max-items",
@@ -968,7 +1232,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
-    reports: list[FeedAuditReport | OPMLAuditReport] = []
+    reports: list[FeedAuditReport | OPMLAuditReport | HTMLDiscoveryReport] = []
     for path in args.inputs:
         if not os.path.isfile(path):
             print(f"error: file not found: {path}", file=sys.stderr)
@@ -983,6 +1247,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: failed to parse {path}: {exc}", file=sys.stderr)
             return 2
         reports.append(rep)
+
+    if args.opml_out:
+        opml_xml = build_discovered_opml(reports)
+        with open(args.opml_out, "w", encoding="utf-8") as fh:
+            fh.write(opml_xml)
 
     if args.json:
         payload = report_to_dict(reports, show_urls=args.show_urls)

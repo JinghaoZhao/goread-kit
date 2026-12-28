@@ -266,6 +266,46 @@ class TestGoReadFeedPreflightCLI(unittest.TestCase):
             self.assertEqual(rep16.items[-1].raw_index_1based, 16)
             self.assertEqual(rep16.inline_adopted_ge_200_count, 15)
 
+    def test_html_feed_autodiscovery_and_opml_export(self) -> None:
+        html_doc = """<!doctype html>
+<html>
+<head>
+  <title>Dynomight &amp; Friends</title>
+  <link rel="alternate" type="application/rss+xml" title="Main RSS" href="/feed.xml">
+  <link rel="alternate" type="application/feed+json" href="https://dynomight.net/feed.json">
+  <link rel="alternate" type="application/json" href="https://dynomight.net/wp-json/wp/v2/posts/1">
+  <link rel="alternate" type="application/json+oembed" href="https://dynomight.net/oembed?url=x">
+</head>
+<body><p>Hello RSS</p></body>
+</html>"""
+        with tempfile.TemporaryDirectory() as tmp:
+            html_path = os.path.join(tmp, "blog.html")
+            opml_out = os.path.join(tmp, "discovered.opml")
+            with open(html_path, "w", encoding="utf-8") as fh:
+                fh.write(html_doc)
+
+            # Without --source-url, relative /feed.xml is flagged as unresolved
+            rep_no_base = preflight.audit_file(html_path)
+            assert isinstance(rep_no_base, preflight.HTMLDiscoveryReport)
+            self.assertEqual(rep_no_base.total_alternate_feed_tags, 2)
+            self.assertEqual(rep_no_base.unresolved_relative_feeds, 1)
+            self.assertEqual(rep_no_base.unique_http_feeds, 1)
+
+            # Default JSON report redacts URLs
+            redacted = preflight.report_to_dict([rep_no_base], show_urls=False)
+            self.assertTrue(redacted["html_pages"][0]["urls_redacted"])
+
+            # With --source-url and --opml-out via CLI main()
+            rc = preflight.main(
+                [html_path, "--source-url", "https://dynomight.net/feed-readers/", "--opml-out", opml_out, "--json", "--show-urls"]
+            )
+            self.assertEqual(rc, 0)
+            with open(opml_out, "r", encoding="utf-8") as fh:
+                opml_xml = fh.read()
+            self.assertIn("https://dynomight.net/feed.xml", opml_xml)
+            self.assertIn("https://dynomight.net/feed.json", opml_xml)
+            self.assertNotIn("wp-json", opml_xml)
+
 
 if __name__ == "__main__":
     unittest.main()

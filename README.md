@@ -66,13 +66,15 @@ python3 cli/goread_vault_cli.py \
   --anki-tsv > goread-anki-cards.tsv
 ```
 
-### 3. `cli/goread_feed_preflight_cli.py` — Offline RSS / Atom / JSON Feed Readiness Estimator
-Static analyzer for local **RSS 2.0**, **Atom**, **JSON Feed 1.1**, and **OPML 2.0** files:
+### 3. `cli/goread_feed_preflight_cli.py` — Offline RSS / Atom / JSON Feed Readiness Estimator & HTML Feed Autodiscovery
+Static analyzer for local **RSS 2.0**, **Atom**, **JSON Feed 1.1**, **OPML 2.0**, and saved **HTML web pages**:
 - Estimates whether feed items carry enough inline prose (`>= 200` translatable prose characters after stripping `<code>`, `<pre>`, `<table>`, `<script>`) for immediate offline reading, or whether they are truncated teaser feeds that require full-web extraction before boarding a flight.
+- **Offline HTML `<link rel="alternate">` Feed Autodiscovery (`v0.1.2+`):** Extracts RSS, Atom, and JSON Feed endpoints embedded in saved `.html` blog pages (resolving relative paths via `<base href>` or `--source-url` while filtering out non-feed WordPress `wp-json`/`oembed` endpoints) and optionally exports them directly as an **OPML 2.0** subscription file (`--opml-out`).
 
 ```bash
 python3 cli/goread_feed_preflight_cli.py feed.xml
 python3 cli/goread_feed_preflight_cli.py subscriptions.opml --json
+python3 cli/goread_feed_preflight_cli.py saved-blog.html --source-url https://dynomight.net --opml-out discovered.opml
 ```
 
 ### 4. `swift/LinkSafeDoubleTapTextView.swift` & Engineering Deep-Dives

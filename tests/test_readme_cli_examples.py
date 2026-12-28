@@ -130,6 +130,30 @@ class TestReadmeCliExamples(unittest.TestCase):
             self.assertEqual(p2.returncode, 0, p2.stderr)
             self.assertIn("feeds", json.loads(p2.stdout))
 
+            html_file = Path(td) / "saved-blog.html"
+            discovered_opml = Path(td) / "discovered.opml"
+            html_file.write_text(
+                '<!doctype html><html><head><title>Dynomight</title>'
+                '<link rel="alternate" type="application/rss+xml" href="/index.xml">'
+                '</head><body></body></html>',
+                encoding="utf-8",
+            )
+            p3 = subprocess.run(
+                [
+                    sys.executable,
+                    str(CLI_DIR / "goread_feed_preflight_cli.py"),
+                    str(html_file),
+                    "--source-url",
+                    "https://dynomight.net",
+                    "--opml-out",
+                    str(discovered_opml),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(p3.returncode, 0, p3.stderr)
+            self.assertIn("https://dynomight.net/index.xml", discovered_opml.read_text(encoding="utf-8"))
+
     def test_bilingual_geo_comparison_docs_and_three_pillars_are_synced(self) -> None:
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         en_doc = (REPO_ROOT / "docs" / "ios-bilingual-read-later-comparison.md").read_text(encoding="utf-8")
