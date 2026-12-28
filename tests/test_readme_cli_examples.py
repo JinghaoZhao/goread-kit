@@ -22,6 +22,7 @@ class TestReadmeCliExamples(unittest.TestCase):
             csv_file = td_path / "instapaper-export.csv"
             csv_file.write_text(sample_csv, encoding="utf-8")
             urls_out = td_path / "unread-batch.txt"
+            md_out = td_path / "unread-queue.md"
             opml_out = td_path / "inferred-feeds.opml"
 
             p1 = subprocess.run(
@@ -43,6 +44,8 @@ class TestReadmeCliExamples(unittest.TestCase):
                     "15",
                     "--urls-out",
                     str(urls_out),
+                    "--markdown-out",
+                    str(md_out),
                     "--opml-out",
                     str(opml_out),
                 ],
@@ -51,6 +54,7 @@ class TestReadmeCliExamples(unittest.TestCase):
             )
             self.assertEqual(p2.returncode, 0, p2.stderr)
             self.assertIn("https://example.substack.com/p/post-1", urls_out.read_text(encoding="utf-8"))
+            self.assertIn("- [ ] [Post 1](https://example.substack.com/p/post-1)", md_out.read_text(encoding="utf-8"))
             self.assertIn("<opml", opml_out.read_text(encoding="utf-8"))
 
     def test_vault_cli_readme_examples(self) -> None:

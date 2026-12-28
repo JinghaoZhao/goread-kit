@@ -389,6 +389,57 @@ def build_opml(feeds: list[CandidateFeed], now: datetime.datetime | None = None)
     return "\n".join(lines) + "\n"
 
 
+def build_markdown_reading_list(
+    entries: list[SavedEntry],
+    detected_format: str = "auto",
+    now: datetime.datetime | None = None,
+) -> str:
+    """Emit a portable Markdown reading queue for GoRead (iOS & Android) or Obsidian."""
+    dt = (now or datetime.datetime.now(datetime.timezone.utc)).astimezone(
+        datetime.timezone.utc
+    )
+    iso_utc = dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    lines = [
+        "---",
+        'title: "Migrated Reading Queue"',
+        f"source_format: {detected_format}",
+        f"generated_at_utc: {iso_utc}",
+        f"item_count: {len(entries)}",
+        "tags:",
+        "  - goread",
+        "  - reading-queue",
+        "---",
+        "",
+        "# Migrated Reading Queue",
+        "",
+    ]
+    if not entries:
+        lines.append("_No unread HTTP(S) items matched._")
+        return "\n".join(lines) + "\n"
+
+    for e in entries:
+        host = (urllib.parse.urlsplit(e.url).hostname or "").lower()
+        if host.startswith("www."):
+            host = host[4:]
+        raw_title = re.sub(r"\s+", " ", (e.title or "").strip())
+        if not raw_title:
+            raw_title = host or e.url
+        safe_title = (
+            raw_title.replace("\\", "\\\\")
+            .replace("[", "\\[")
+            .replace("]", "\\]")
+        )
+        meta_parts = [p for p in (host,) if p]
+        if e.timestamp > 0:
+            date_str = datetime.datetime.fromtimestamp(
+                e.timestamp, tz=datetime.timezone.utc
+            ).strftime("%Y-%m-%d")
+            meta_parts.append(date_str)
+        suffix = f" ({' · '.join(meta_parts)})" if meta_parts else ""
+        lines.append(f"- [ ] [{safe_title}]({e.url}){suffix}")
+    return "\n".join(lines) + "\n"
+
+
 def process_migration(
     text: str,
     fmt: str = "auto",
@@ -515,6 +566,10 @@ def main() -> int:
     parser.add_argument("--urls-out", help="Write newline-separated canonical URLs to file")
     parser.add_argument("--opml-out", help="Write candidate inferred feeds OPML 2.0 to file")
     parser.add_argument(
+        "--markdown-out",
+        help="Write portable Markdown reading queue (.md) for GoRead (Android/iOS) or Obsidian",
+    )
+    parser.add_argument(
         "--stats",
         action="store_true",
         help="Print aggregate JSON summary (redacts URLs unless --show-urls is set)",
@@ -553,7 +608,15 @@ def main() -> int:
         with open(args.opml_out, "w", encoding="utf-8") as f:
             f.write(opml_xml)
 
-    if args.stats or (not args.urls_out and not args.opml_out):
+    if args.markdown_out:
+        md_text = build_markdown_reading_list(
+            result["selected_entries"],
+            detected_format=result["detected_format"],
+        )
+        with open(args.markdown_out, "w", encoding="utf-8") as f:
+            f.write(md_text)
+
+    if args.stats or (not args.urls_out and not args.opml_out and not args.markdown_out):
         summary = build_stats_summary(result, show_urls=args.show_urls)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0

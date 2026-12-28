@@ -1,5 +1,10 @@
 # goread-kit
 
+[![CI](https://github.com/JinghaoZhao/goread-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/JinghaoZhao/goread-kit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/JinghaoZhao/goread-kit)](https://github.com/JinghaoZhao/goread-kit/releases)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](pyproject.toml)
+
 **Zero-dependency local-first CLI & SwiftUI companion toolkit for bilingual long-form reading, Mozilla Pocket / Instapaper archive migration, RSS/JSON Feed offline preflight, and Obsidian / Anki workflows.**
 
 Built around **[GoRead](https://goread.madvincent.app/#preview)** (`v1.1`, iOS / iPadOS 18.0+ on App Store, plus signed Android 8.0+ APK & Obtainium feed via [`goread-android-releases`](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1) — an original-first bilingual read-later, RSS, and commute-audio reader), and usable standalone with any local Markdown vault, OPML subscription list, or read-later CSV/HTML archive.
@@ -30,17 +35,18 @@ pipx install git+https://github.com/JinghaoZhao/goread-kit.git
 Cleanly migrates local exports from **Mozilla Pocket** (`ril_export.html` or CSV), **Instapaper** CSV, **Readwise Reader** CSV, or **Safari / Chrome Bookmarks HTML**:
 - Strips tracking query parameters (`utm_*`, `fbclid`, `gclid`, `msclkid`, `mc_eid`, etc.) and normalizes canonical HTTP(S) URLs.
 - Filters out already-archived/read items while preserving unread articles in small, digestible batches (default `--limit 10` so you actually read what you import instead of recreating a 2,000-tab graveyard).
-- Infers candidate Substack / Medium / blog RSS feeds and emits a clean **OPML 2.0** file.
+- Infers candidate Substack / Medium / blog RSS feeds and emits a clean **OPML 2.0** file, plus an optional portable **Markdown reading queue (`--markdown-out`)** directly openable in GoRead (`iOS` & `Android`) or Obsidian.
 
 ```bash
 # Privacy-safe aggregate summary (prints counts only, no raw URLs)
 python3 cli/goread_migrate_cli.py --input ~/Downloads/instapaper-export.csv --stats
 
-# Export top 15 unread URLs + inferred OPML subscriptions
+# Export top 15 unread URLs, portable Markdown reading queue, and inferred OPML subscriptions
 python3 cli/goread_migrate_cli.py \
   --input ~/Downloads/ril_export.html \
   --limit 15 \
   --urls-out unread-batch.txt \
+  --markdown-out unread-queue.md \
   --opml-out inferred-feeds.opml
 ```
 

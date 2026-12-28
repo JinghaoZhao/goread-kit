@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "goread-kit"
-version = "0.1.0"
+version = "0.1.1"
 description = "Zero-dependency local-first CLI toolkit for bilingual read-later migration (Pocket/Instapaper), RSS/JSON Feed offline preflight, and Obsidian-to-Anki export."
 readme = "README.md"
 license = "MIT"

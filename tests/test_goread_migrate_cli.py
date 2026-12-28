@@ -13,6 +13,8 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from goread_migrate_cli import (
     CandidateFeed,
+    SavedEntry,
+    build_markdown_reading_list,
     build_opml,
     build_stats_summary,
     canonicalize_web_url,
@@ -170,6 +172,39 @@ class GoReadMigrateCliTests(unittest.TestCase):
         self.assertEqual(
             [e.url for e in r_bm["selected_entries"]],
             ["https://example.com/first", "https://example.com/second"],
+        )
+
+    def test_markdown_reading_list_escapes_brackets_and_formats_dates(self) -> None:
+        entries = [
+            SavedEntry(
+                url="https://www.example.com/essay-1",
+                title="[Draft] Why Local-First\nWins",
+                is_archived=False,
+                timestamp=1700000000,
+                order_index=0,
+            ),
+            SavedEntry(
+                url="https://alpha.substack.com/p/untitled",
+                title="",
+                is_archived=False,
+                timestamp=0,
+                order_index=1,
+            ),
+        ]
+        md = build_markdown_reading_list(
+            entries,
+            detected_format="pocket_html",
+            now=datetime.datetime(2026, 12, 27, 18, 0, tzinfo=datetime.timezone.utc),
+        )
+        self.assertIn("source_format: pocket_html", md)
+        self.assertIn("item_count: 2", md)
+        self.assertIn(
+            r"- [ ] [\[Draft\] Why Local-First Wins](https://www.example.com/essay-1) (example.com · 2023-11-14)",
+            md,
+        )
+        self.assertIn(
+            "- [ ] [alpha.substack.com](https://alpha.substack.com/p/untitled) (alpha.substack.com)",
+            md,
         )
 
 
