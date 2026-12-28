@@ -438,6 +438,7 @@
     <ul>
       <li>切到 <strong>Pocket &amp; Instapaper migrator</strong>，自动剔除已读归档条目与 <code>utm_*</code>、<code>fbclid</code> 追踪尾巴，先挑出最近 10 篇未读好文生成便携 <code>unread-queue.md</code> 待读清单与推断出的 Substack <code>.opml</code> 订阅源。</li>
       <li>读完文章导出 Markdown 笔记到 Obsidian 后，切到 <strong>Obsidian to Anki TSV</strong>，即可把双段双语高亮与个人批注一键转成四列制表符分隔的 <code>goread-anki-cards.tsv</code> 导入 Anki 复习。</li>
+      <li>换机或重装系统前，在 GoRead 内导出自包含的 <code>.goreadbackup</code> 备份包（保留已存正文、每篇文章独立的阅读模式、阅读进度、订阅源、高亮批注与段落译文缓存）；切到工具台的 <strong>Backup verifier &amp; unpacker</strong> 即可在本地校验 <code>library.json</code> 的 SHA-256 完整性，并随时解包为纯文本 Markdown 与标准 OPML，零私有格式锁死。</li>
     </ul>
 
     <div class="cta-box">

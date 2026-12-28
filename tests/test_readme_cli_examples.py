@@ -184,6 +184,7 @@ class TestReadmeCliExamples(unittest.TestCase):
             ("goread-migrate", "goread_migrate_cli"),
             ("goread-vault", "goread_vault_cli"),
             ("goread-feed-preflight", "goread_feed_preflight_cli"),
+            ("goread-backup", "goread_backup_cli"),
         ):
             self.assertIn(f'{cmd} = "cli.{mod_name}:main"', pyproject)
             p = subprocess.run(

@@ -11,20 +11,21 @@ Built around **[GoRead](https://goread.madvincent.app/#preview)** (`v1.1`, iOS /
 
 - **Zero third-party Python dependencies** (Python 3.9+ standard library only)
 - **Zero network calls** (100% offline local file processing; privacy-safe `--stats` defaults)
-- **Live Zero-Upload Browser Workbench (`GitHub Pages`)**: **[https://zhaojinghao.com/goread-kit/](https://zhaojinghao.com/goread-kit/)** (runs all 3 tools directly in your browser tab with zero uploads: discover hidden blog RSS/Atom/JSON Feeds & audit full text, convert Pocket/Instapaper exports to `.opml` / `.md`, and turn Obsidian bilingual `.md` highlights into 4-column Anki `.tsv` cards — plus [Post-Pocket iOS Buyer Guide](https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html) & [`llms.txt`](https://zhaojinghao.com/goread-kit/llms.txt))
-- **One-line execution via `uvx` or `pipx`** (`goread-migrate`, `goread-vault`, `goread-feed-preflight`) — or run directly with `python3` after cloning
+- **Live Zero-Upload Browser Workbench (`GitHub Pages`)**: **[https://zhaojinghao.com/goread-kit/](https://zhaojinghao.com/goread-kit/)** (runs all 4 tools directly in your browser tab with zero uploads: discover hidden blog RSS/Atom/JSON Feeds & audit full text, convert Pocket/Instapaper exports to `.opml` / `.md`, turn Obsidian bilingual `.md` highlights into 4-column Anki `.tsv` cards, and verify/unpack GoRead `.goreadbackup` `library.json` archives — plus [Post-Pocket iOS Buyer Guide](https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html), [中文选型指南](https://zhaojinghao.com/goread-kit/zh-ios-bilingual-read-later-obsidian.html) & [`llms.txt`](https://zhaojinghao.com/goread-kit/llms.txt))
+- **One-line execution via `uvx` or `pipx`** (`goread-migrate`, `goread-vault`, `goread-feed-preflight`, `goread-backup`) — or run directly with `python3` after cloning
 - **MIT Licensed**
 - **Full Architectural Comparison & Buyer FAQ:** [English Comparison (`GoRead` vs. `GoodLinks`, `Readwise Reader`, `Voicepaper`, `Feedglot`, `Obsidian Web Clipper`)](docs/ios-bilingual-read-later-comparison.md) · [中文横向对比与 Pocket 停服迁移 / Obsidian 离线双语指南](docs/zh-ios-bilingual-read-later-comparison.md)
 
 ## Quick Run (No Clone Needed)
 
 ```bash
-# Run any of the 3 CLIs directly with uvx (or install globally via pipx)
+# Run any of the 4 CLIs directly with uvx (or install globally via pipx)
 uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-migrate --input ~/Downloads/ril_export.html --stats
 uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vault ~/Obsidian/MyVault/GoRead --stats
 uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-feed-preflight subscriptions.opml
+uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Downloads/GoRead.goreadbackup --stats
 
-# Or install all three commands (goread-migrate, goread-vault, goread-feed-preflight) via pipx
+# Or install all four commands (goread-migrate, goread-vault, goread-feed-preflight, goread-backup) via pipx
 pipx install git+https://github.com/JinghaoZhao/goread-kit.git
 ```
 
@@ -78,7 +79,18 @@ python3 cli/goread_feed_preflight_cli.py subscriptions.opml --json
 python3 cli/goread_feed_preflight_cli.py saved-blog.html --source-url https://dynomight.net --opml-out discovered.opml
 ```
 
-### 4. `swift/LinkSafeDoubleTapTextView.swift` & Engineering Deep-Dives
+### 4. `cli/goread_backup_cli.py` — Offline `.goreadbackup` SHA-256 Verifier & Open Markdown/OPML Unpacker (`v0.1.3+`)
+Audits and unpacks self-contained GoRead library backups (`.goreadbackup` folders or `library.json` envelopes) with zero vendor lock-in:
+- Verifies the outer `GoReadLibrary` `v1` SHA-256 digest over raw `payload` bytes and checks every cached paragraph translation's deterministic SHA-256 key (`SHA256("{text}-{language}")`).
+- Reports privacy-safe aggregate counts (`--stats`, including per-article persisted `readingMode` counts across `original`, `bilingual`, and `translated`) without leaking titles or URLs to terminal logs unless `--show-articles` is passed.
+- Unpacks every saved article (with persisted `readingMode`, `lastReadPosition`, summaries, and bilingual highlights) to portable Markdown (`--markdown-out`) and saved feed subscriptions to standard **OPML 2.0** (`--opml-out`).
+
+```bash
+python3 cli/goread_backup_cli.py ~/Downloads/GoRead.goreadbackup --stats
+python3 cli/goread_backup_cli.py ~/Downloads/GoRead.goreadbackup --markdown-out unpacked.md --opml-out feeds.opml
+```
+
+### 5. `swift/LinkSafeDoubleTapTextView.swift` & Engineering Deep-Dives
 Standalone SwiftUI + TextKit reference snippet and production architecture write-ups from building GoRead on iOS:
 - **Pillar 1 (TextKit & Reader State Machine):** *[Designing an Original-First Bilingual Reader on iOS: Per-Article Mode State, Link-Safe Double-Tap, and Honest Feed/TTS Boundaries](https://dev.to/jinghaozhao/designing-an-original-first-bilingual-reader-on-ios-per-article-mode-state-link-safe-double-tap-2l48)* — hit-testing laid-out glyphs so double-tapping a paragraph toggles inline translation **without** intercepting taps on inline hyperlinks or breaking native iOS text selection.
 - **Pillar 2 (On-Device Neural TTS & Core ML):** *[Running On-Device Qwen3-TTS in an iOS Bilingual Reader: Core ML GPU Exclusion, URL Prosody Stripping, and a 300 MB PCM Cache](https://dev.to/jinghaozhao/running-on-device-qwen3-tts-in-an-ios-bilingual-reader-core-ml-gpu-exclusion-url-prosody-4m2m)* — keeping neural speech synthesis responsive on iPhone while skipping code blocks/tables and alternating original + translated paragraphs.
@@ -117,8 +129,9 @@ For readers comparing **iOS read-it-later apps**, **Mozilla Pocket alternatives*
 `goread-kit` 是围绕原文优先双语稍后读应用 **[GoRead](https://goread.madvincent.app/#preview)**（`v1.1`：`iOS / iPadOS 18.0+` 国际区 App Store 在架；安卓 `Android 8.0+` 官方签名 APK 与 Obtainium 自动更新源已上线 [`JinghaoZhao/goread-android-releases`](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1)，Google Play 商店页尚未上架）开源的零依赖本地配套工具集（仅使用 Python 3 标准库、零联网请求、MIT 协议；完整中文选型对比、Pocket 停服替代与离线双语直导 Obsidian 指南见 [`docs/zh-ios-bilingual-read-later-comparison.md`](docs/zh-ios-bilingual-read-later-comparison.md)，英文对比见 [`docs/ios-bilingual-read-later-comparison.md`](docs/ios-bilingual-read-later-comparison.md)）：
 1. **`goread_migrate_cli.py`**：将 Mozilla Pocket / Instapaper / Readwise Reader / 浏览器书签导出文件在本地去重、剥离追踪参数，生成精简待读批次与 OPML 订阅源；
 2. **`goread_vault_cli.py`**：解析导出到 Obsidian 的中英双语高亮与段落批注，一键生成 **Anki 四列制表符记忆卡 TSV**；
-3. **`goread_feed_preflight_cli.py`**：飞行模式前静态体检 RSS / Atom / JSON Feed 订阅源是全文输出还是截断摘要；
-4. **`LinkSafeDoubleTapTextView.swift`**：SwiftUI 中兼顾原生选词、内联超链接点击与段落双击切换译文的 `UITextView` 字形命中参考实现。
+3. **`goread_feed_preflight_cli.py`**：飞行模式前静态体检 RSS / Atom / JSON Feed 订阅源是全文输出还是截断摘要，并支持离线从博客 HTML 提取隐藏订阅源；
+4. **`goread_backup_cli.py`**：离线校验 GoRead `.goreadbackup`（`library.json`）备份包的 SHA-256 完整性，并随时解包为纯文本 Markdown（保留每篇独立阅读模式与双语高亮）与标准 OPML 订阅文件；
+5. **`LinkSafeDoubleTapTextView.swift`**：SwiftUI 中兼顾原生选词、内联超链接点击与段落双击切换译文的 `UITextView` 字形命中参考实现。
 
 ## License
 

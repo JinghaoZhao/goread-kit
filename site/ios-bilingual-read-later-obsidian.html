@@ -438,7 +438,7 @@
       If you have an old Mozilla Pocket <code>ril_export.html</code> archive or an Instapaper CSV, avoid dumping 2,000 stale links into a new app at once. Use the <a href="./#workbench">zero-upload browser workbench</a> (or run <code>uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-migrate</code>) to strip <code>utm_*</code> and <code>fbclid</code> tracking parameters, extract your 10 most recent unread essays as a portable <code>unread-queue.md</code> list, and infer clean Substack/Medium OPML feeds.
     </p>
     <p>
-      Once you finish an article and export its Markdown highlights into Obsidian, switch the <a href="./#workbench">workbench</a> to <strong>Obsidian to Anki TSV</strong> (or run <code>goread-vault --anki-tsv</code>) to turn 2-block candidate bilingual highlights and margin notes into a 4-column tab-separated Anki deck with zero cloud intermediaries.
+      Once you finish an article and export its Markdown highlights into Obsidian, switch the <a href="./#workbench">workbench</a> to <strong>Obsidian to Anki TSV</strong> (or run <code>goread-vault --anki-tsv</code>) to turn 2-block candidate bilingual highlights and margin notes into a 4-column tab-separated Anki deck with zero cloud intermediaries. And before reinstalling iOS or switching devices, export a self-contained <code>.goreadbackup</code> bundle (which preserves saved articles, per-article <code>readingMode</code>, scroll progress, feeds, highlights, and cached paragraph translations) and verify or unpack its <code>library.json</code> to plain Markdown and OPML anytime in the <strong>Backup verifier &amp; unpacker</strong> tab.
     </p>
 
     <div class="cta-box">

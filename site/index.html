@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>goread-kit: Local Feed Preflight, Pocket Migrator &amp; Bilingual Reader Guide</title>
-  <meta name="description" content="Zero-upload browser workbench and zero-dependency CLI toolkit for RSS/Atom/JSON Feed autodiscovery, offline full-text preflight, Mozilla Pocket or Instapaper migration, and iOS/Android bilingual read-later comparison.">
+  <title>goread-kit: Local Feed Preflight, Pocket Migrator, Backup Verifier &amp; Bilingual Reader Guide</title>
+  <meta name="description" content="Zero-upload browser workbench and zero-dependency CLI toolkit for RSS/Atom/JSON Feed autodiscovery, offline full-text preflight, Mozilla Pocket or Instapaper migration, Obsidian Anki export, and GoRead .goreadbackup SHA-256 verification.">
   <link rel="canonical" href="https://zhaojinghao.com/goread-kit/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +35,7 @@
         "programmingLanguage": ["Python", "Swift"],
         "license": "https://opensource.org/licenses/MIT",
         "url": "https://zhaojinghao.com/goread-kit/",
-        "description": "Zero-dependency local CLI and in-browser utility for HTML RSS/Atom/JSON Feed autodiscovery, offline feed preflight, Pocket/Instapaper archive migration to OPML and Markdown, and Obsidian bilingual highlight conversion to Anki TSV."
+        "description": "Zero-dependency local CLI and in-browser utility for HTML RSS/Atom/JSON Feed autodiscovery, offline feed preflight, Pocket/Instapaper archive migration to OPML and Markdown, Obsidian bilingual highlight conversion to Anki TSV, and GoRead .goreadbackup SHA-256 archive verification and Markdown/OPML unpacking."
       },
       {
         "@type": "FAQPage",
@@ -223,9 +223,17 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 3px;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .segmented::-webkit-scrollbar {
+      display: none;
     }
 
     .segmented button {
+      white-space: nowrap;
       appearance: none;
       border: 0;
       background: transparent;
@@ -671,7 +679,7 @@
 
   <main id="top">
     <div class="intro-header">
-      <h1>Discover hidden RSS feeds, audit offline full text, migrate Pocket archives, and export Obsidian Anki cards locally</h1>
+      <h1>Discover hidden RSS feeds, migrate Pocket archives, export Obsidian Anki cards, and unpack GoRead backups locally</h1>
       <p class="intro-copy">
         Everything below runs inside your browser tab with zero file uploads and zero tracking. Built as the open-source companion to <a href="https://goread.madvincent.app/#preview">GoRead v1.1</a> for iPhone, iPad, Android, and Obsidian workflows.
       </p>
@@ -689,6 +697,9 @@
           <button type="button" role="tab" id="tab-vault" aria-selected="false" aria-controls="workbench-panel">
             Obsidian to Anki TSV
           </button>
+          <button type="button" role="tab" id="tab-backup" aria-selected="false" aria-controls="workbench-panel">
+            Backup verifier &amp; unpacker
+          </button>
         </div>
 
         <div class="sample-control">
@@ -698,6 +709,7 @@
             <option value="rss_mixed">RSS 2.0 feed (full text vs teaser items)</option>
             <option value="pocket_html">Mozilla Pocket HTML export (unread batch)</option>
             <option value="obsidian_md">GoRead Obsidian bilingual highlights (.md)</option>
+            <option value="goread_backup">GoRead library.json backup (SHA-256 envelope)</option>
           </select>
         </div>
       </div>
@@ -910,7 +922,7 @@
     <section id="cli" class="content-section">
       <h2>Run the Python 3 standard-library CLIs with uvx or pipx</h2>
       <p class="section-desc">
-        For batch processing thousands of saved articles or converting Obsidian bilingual highlights into 4-column Anki TSV flashcards on macOS and Linux, run <code>goread-kit</code> (<code>v0.1.2</code>, zero third-party packages) directly from terminal.
+        For batch processing thousands of saved articles, verifying <code>.goreadbackup</code> archives, or converting Obsidian bilingual highlights into 4-column Anki TSV flashcards on macOS and Linux, run <code>goread-kit</code> (<code>v0.1.3</code>, zero third-party packages) directly from terminal.
       </p>
       <pre class="cli-block"><code># 1. Discover hidden RSS/Atom/JSON Feeds from a saved blog HTML page and emit OPML 2.0
 uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-feed-preflight blog.html --source-url https://dynomight.net --opml-out feeds.opml
@@ -919,7 +931,10 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-feed-preflig
 uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-migrate --input ~/Downloads/ril_export.html --limit 15 --markdown-out unread.md --opml-out inferred.opml
 
 # 3. Convert GoRead bilingual Markdown highlights in Obsidian into Anki flashcards
-uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vault ~/Obsidian/MyVault/GoRead --candidate-bilingual --anki-tsv &gt; cards.tsv</code></pre>
+uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vault ~/Obsidian/MyVault/GoRead --candidate-bilingual --anki-tsv &gt; cards.tsv
+
+# 4. Verify SHA-256 integrity of a GoRead .goreadbackup or library.json archive and unpack to Markdown + OPML
+uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Downloads/GoRead.goreadbackup --markdown-out unpacked.md --opml-out feeds.opml</code></pre>
       <p class="section-desc">
         Engineering write-ups on Dev.to:
         <a href="https://dev.to/jinghaozhao/designing-an-original-first-bilingual-reader-on-ios-per-article-mode-state-link-safe-double-tap-2l48">Link-safe TextKit double-tap &amp; per-article state</a> ·
@@ -949,6 +964,12 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
             On iOS and iPadOS 18.0+, download GoRead v1.1 free from the <a href="https://apps.apple.com/app/id6845899205">App Store (id6845899205)</a> in US, UK, CA, AU, SG, JP, TW, HK, NO, DE, FR, KR, and international storefronts (not available on the Mainland China cn storefront). On Android 8.0+, download the official 4096-bit RSA signed v1.1 APK or import the Obtainium config from <a href="https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1">JinghaoZhao/goread-android-releases</a> (the Google Play listing is not yet live).
           </p>
         </details>
+        <details class="faq-item">
+          <summary>Does per-article reading mode and library data survive an app reinstall without a cloud account?</summary>
+          <p>
+            GoRead stores each article's reading mode (Original, Bilingual, or Translation), scroll position, highlights, and cached paragraph translations locally in SwiftData with no mandatory cloud account. Before deleting the app or switching devices, export a self-contained <code>.goreadbackup</code> archive; you can restore it back into GoRead or verify its SHA-256 checksum and unpack every saved article and feed into plain Markdown and OPML locally using the Backup verifier tab above.
+          </p>
+        </details>
       </div>
     </section>
 
@@ -965,7 +986,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
 
   <footer>
     <span>MIT Licensed · Built by <a href="https://github.com/JinghaoZhao">Jinghao Zhao</a> (<a href="https://x.com/madvincent4">@madvincent4</a>) · Companion project: <a href="https://github.com/JinghaoZhao/podlocal">PodLocal</a></span>
-    <span><a href="ios-bilingual-read-later-obsidian.html">iOS Buyer Guide</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/JinghaoZhao/goread-kit/releases/tag/v0.1.2">Release v0.1.2</a> · <a href="https://github.com/JinghaoZhao/goread-kit">Source on GitHub</a></span>
+    <span><a href="ios-bilingual-read-later-obsidian.html">iOS Buyer Guide</a> · <a href="zh-ios-bilingual-read-later-obsidian.html">中文选型指南</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/JinghaoZhao/goread-kit/releases/tag/v0.1.3">Release v0.1.3</a> · <a href="https://github.com/JinghaoZhao/goread-kit">Source on GitHub</a></span>
   </footer>
 
   <script>
@@ -1051,6 +1072,11 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
             '',
             '> Monolingual quote without inline translation.'
           ].join('\n')
+        },
+        goread_backup: {
+          mode: 'backup',
+          baseUrl: '',
+          content: "{\n  \"format\": \"GoReadLibrary\",\n  \"version\": 1,\n  \"payload\": \"eyJhbm5vdGF0aW9ucyI6IFt7ImFydGljbGVEb21haW4iOiAiZHlub21pZ2h0Lm5ldCIsICJhcnRpY2xlSUQiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFydGljbGVUaXRsZSI6ICJXaHkgcGVvcGxlIGRvIG5vdCB1c2UgUlNTIHJlYWRlcnMiLCAiYXJ0aWNsZVVSTCI6ICJodHRwczovL2R5bm9taWdodC5uZXQvZmVlZC1yZWFkZXJzLyIsICJibG9ja0lEIjogImItMiIsICJibG9ja09yZGVySW5kZXgiOiAxLCAiY3JlYXRlZEF0IjogODIwMTA2NTAwLjAsICJoaWdobGlnaHRDb2xvciI6ICJhbWJlciIsICJpZCI6ICI5OTk5OTk5OS04ODg4LTc3NzctNjY2Ni01NTU1NTU1NTU1NTUiLCAiaXNXaG9sZUJsb2NrSGlnaGxpZ2h0ZWQiOiB0cnVlLCAibm90ZSI6ICJQZXItYXJ0aWNsZSByZWFkaW5nTW9kZSBzdXJ2aXZlcyBpbnNpZGUgbGlicmFyeS5qc29uLiIsICJvcmlnaW5hbEV4Y2VycHQiOiAiSWYgeW91IGRvIG5vdCBidWlsZCBtdWx0aS1kZXZpY2Ugc3luYyBhdCBmaXJzdCwgeW91ciBhcHAgc3RheXMgY29tcGxldGVseSBzZWxmLWNvbnRhaW5lZC4iLCAicmFuZ2VTcGFucyI6IFtdLCAidHJhbnNsYXRlZEV4Y2VycHQiOiAi5aaC5p6c5LiA5byA5aeL5YWI5LiN5YGa5aSa6K6+5aSH5LqR5ZCM5q2l77yM5pW05Liq5bqU55So5bCx6IO95L+d5oyB5a6M5YWo6Ieq5YyF5ZCr44CCIiwgInVwZGF0ZWRBdCI6IDgyMDEwNjUwMC4wfV0sICJhcnRpY2xlcyI6IFt7ImNvbGxlY3Rpb25JRHMiOiBbIkFBQUFBQUFBLUJCQkItQ0NDQy1ERERELUVFRUVFRUVFRUVFRSJdLCAiZG9tYWluIjogImR5bm9taWdodC5uZXQiLCAiaWQiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImlzRG93bmxvYWRlZCI6IHRydWUsICJpc1JlYWQiOiBmYWxzZSwgImxhc3RSZWFkUG9zaXRpb24iOiAwLjQyLCAib3JpZ2luYWxDb250ZW50IjogIjxwPkZpcnN0IHNhdmVkIG9mZmxpbmUgcGFyYWdyYXBoLjwvcD48cD5JZiB5b3UgZG8gbm90IGJ1aWxkIG11bHRpLWRldmljZSBzeW5jIGF0IGZpcnN0LCB5b3VyIGFwcCBzdGF5cyBjb21wbGV0ZWx5IHNlbGYtY29udGFpbmVkLjwvcD4iLCAicmVhZGluZ01vZGUiOiAiYmlsaW5ndWFsIiwgInNhdmVkQXQiOiA4MjAxMDUyMDAuMCwgInRpdGxlIjogIldoeSBwZW9wbGUgZG8gbm90IHVzZSBSU1MgcmVhZGVycyIsICJ0cmFuc2xhdGFibGVCbG9ja0NvdW50IjogMiwgInRyYW5zbGF0ZWRCbG9ja0NvdW50IjogMSwgInRyYW5zbGF0aW9uTGFuZ3VhZ2UiOiAiemgiLCAidHJhbnNsYXRpb25TdGF0dXMiOiAicGFydGlhbCIsICJ1cmwiOiAiaHR0cHM6Ly9keW5vbWlnaHQubmV0L2ZlZWQtcmVhZGVycy8ifV0sICJjb2xsZWN0aW9ucyI6IFt7ImNvbG9ySGV4IjogIiMwRTY4NTEiLCAiY3JlYXRlZEF0IjogODIwMTAwMDAwLjAsICJlbW9qaSI6ICLwn5OQIiwgImlkIjogIkFBQUFBQUFBLUJCQkItQ0NDQy1ERERELUVFRUVFRUVFRUVFRSIsICJuYW1lIjogIkFyY2hpdGVjdHVyZSJ9XSwgImNyZWF0ZWRBdCI6IDgyMDEwODgwMC4wLCAiZmVlZHMiOiBbeyJhZGRlZEF0IjogODIwMTAxNTAwLjAsICJmZWVkVVJMIjogImh0dHBzOi8vZHlub21pZ2h0Lm5ldC9mZWVkLnhtbCIsICJpZCI6ICI3Nzc3Nzc3Ny02NjY2LTU1NTUtNDQ0NC0zMzMzMzMzMzMzMzMiLCAiaW1wb3J0ZWRBcnRpY2xlQ291bnQiOiAxNSwgInNpdGVVUkwiOiAiaHR0cHM6Ly9keW5vbWlnaHQubmV0LyIsICJ0aXRsZSI6ICJEeW5vbWlnaHQifV0sICJzdGF0ZXMiOiBbeyJhcnRpY2xlSUQiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgInBhcnNlU3RhdHVzIjogInJlYWR5IiwgInJlYWRpbmdTdGF0dXMiOiAicmVhZGluZyIsICJyZXRhaW5PZmZsaW5lIjogdHJ1ZX1dLCAidHJhbnNsYXRpb25zIjogW3siY3JlYXRlZEF0IjogODIwMTA2MDAwLjAsICJpZCI6ICIyOTc0MzY0ZmU4MDUxZGZkNGJlZmRiOTliODljMjk5ZjYwYTZjY2M5N2ZlZjU4ODFkNzA4YjJjMmVkZDZkMjJiIiwgImxhbmd1YWdlIjogInpoIiwgIm9yaWdpbmFsVGV4dCI6ICJJZiB5b3UgZG8gbm90IGJ1aWxkIG11bHRpLWRldmljZSBzeW5jIGF0IGZpcnN0LCB5b3VyIGFwcCBzdGF5cyBjb21wbGV0ZWx5IHNlbGYtY29udGFpbmVkLiIsICJ0cmFuc2xhdGVkVGV4dCI6ICLlpoLmnpzkuIDlvIDlp4vlhYjkuI3lgZrlpJrorr7lpIfkupHlkIzmraXvvIzmlbTkuKrlupTnlKjlsLHog73kv53mjIHlrozlhajoh6rljIXlkKvjgIIifV19\",\n  \"sha256\": \"d0482b9588b8013448544ad76b4fd49ebc9b454ff81be74fbb58d57aaa7deb8f\"\n}"
         }
       };
 
@@ -1066,6 +1092,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
       const tabFeed = document.getElementById('tab-feed');
       const tabMigrate = document.getElementById('tab-migrate');
       const tabVault = document.getElementById('tab-vault');
+      const tabBackup = document.getElementById('tab-backup');
       const sampleSelect = document.getElementById('sample-select');
       const filePicker = document.getElementById('file-picker');
       const baseUrlInput = document.getElementById('base-url-input');
@@ -1146,15 +1173,70 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
         setTimeout(function () { URL.revokeObjectURL(url); }, 500);
       }
 
+      function sha256BytesHex(bytes) {
+        const K = [
+          0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+          0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+          0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+          0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+          0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+          0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+          0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+          0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+        ];
+        const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+        const bitLen = bytes.length * 8;
+        const padLen = ((bytes.length + 9 + 63) & ~63);
+        const buf = new Uint8Array(padLen);
+        buf.set(bytes);
+        buf[bytes.length] = 0x80;
+        const view = new DataView(buf.buffer);
+        view.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+        view.setUint32(padLen - 4, bitLen >>> 0, false);
+        const W = new Int32Array(64);
+        function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+        for (let off = 0; off < padLen; off += 64) {
+          for (let i = 0; i < 16; i++) W[i] = view.getInt32(off + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+            const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+            W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+          }
+          let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+          for (let i = 0; i < 64; i++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K[i] + W[i]) | 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) | 0;
+            h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+          }
+          H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+          H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+        }
+        return H.map(function (v) { return (v >>> 0).toString(16).padStart(8, '0'); }).join('');
+      }
+
+      function appleDateToIso(val) {
+        if (typeof val === 'number' && isFinite(val)) {
+          return new Date((val + 978307200) * 1000).toISOString().replace('.000Z', 'Z');
+        }
+        if (typeof val === 'string' && val.trim()) return val.trim();
+        return 'unknown';
+      }
+
       function setMode(mode) {
         activeMode = mode;
         const isFeed = mode === 'feed';
         const isMigrate = mode === 'migrate';
         const isVault = mode === 'vault';
+        const isBackup = mode === 'backup';
         tabFeed.setAttribute('aria-selected', isFeed ? 'true' : 'false');
         tabMigrate.setAttribute('aria-selected', isMigrate ? 'true' : 'false');
         tabVault.setAttribute('aria-selected', isVault ? 'true' : 'false');
-        const labelId = isFeed ? 'tab-feed' : (isMigrate ? 'tab-migrate' : 'tab-vault');
+        tabBackup.setAttribute('aria-selected', isBackup ? 'true' : 'false');
+        const labelId = isFeed ? 'tab-feed' : (isMigrate ? 'tab-migrate' : (isVault ? 'tab-vault' : 'tab-backup'));
         document.getElementById('workbench-panel').setAttribute('aria-labelledby', labelId);
         feedOptionsRow.hidden = !isFeed;
         migrateOptionsRow.hidden = !isMigrate;
@@ -1163,8 +1245,10 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
           inputHeading.textContent = 'Saved HTML page, RSS/Atom XML, or JSON Feed';
         } else if (isMigrate) {
           inputHeading.textContent = 'Mozilla Pocket HTML/CSV, Instapaper CSV, or Readwise CSV';
-        } else {
+        } else if (isVault) {
           inputHeading.textContent = 'GoRead exported Obsidian Markdown (.md)';
+        } else {
+          inputHeading.textContent = 'GoRead library.json (from .goreadbackup folder)';
         }
         analyzeCurrent();
       }
@@ -1692,13 +1776,228 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
         secondaryBtn.hidden = true;
       }
 
+      function analyzeBackupInput(text) {
+        const trimmed = text.trim();
+        m1Label.textContent = 'SHA-256 check';
+        m2Label.textContent = 'Saved articles';
+        m3Label.textContent = 'Cached translations';
+        if (!trimmed) {
+          m1Val.textContent = 'Empty';
+          m2Val.textContent = '0';
+          m3Val.textContent = '0';
+          boundaryBanner.textContent = 'Choose library.json inside a GoRead .goreadbackup package to verify its SHA-256 checksum and unpack articles + feeds locally.';
+          renderEmpty('No backup file loaded.');
+          primaryBtn.textContent = 'Download unpacked-library.md';
+          return;
+        }
+
+        let env = null;
+        try {
+          env = JSON.parse(trimmed);
+        } catch (_) {
+          m1Val.textContent = 'Invalid JSON';
+          m2Val.textContent = '0';
+          m3Val.textContent = '0';
+          boundaryBanner.textContent = 'File is not valid UTF-8 JSON. Open the .goreadbackup folder and select library.json.';
+          renderEmpty('JSON parse failed.');
+          primaryBtn.textContent = 'Download unpacked-library.md';
+          return;
+        }
+
+        if (!env || env.format !== 'GoReadLibrary' || env.version !== 1 || typeof env.payload !== 'string' || typeof env.sha256 !== 'string') {
+          m1Val.textContent = 'Unsupported';
+          m2Val.textContent = '0';
+          m3Val.textContent = '0';
+          boundaryBanner.textContent = 'Expected GoReadLibrary v1 envelope with base64 payload and sha256 digest.';
+          renderEmpty('Envelope header check failed.');
+          primaryBtn.textContent = 'Download unpacked-library.md';
+          return;
+        }
+
+        let bytes = null;
+        try {
+          const bin = atob(env.payload.replace(/\s+/g, ''));
+          bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } catch (_) {
+          m1Val.textContent = 'Bad base64';
+          m2Val.textContent = '0';
+          m3Val.textContent = '0';
+          boundaryBanner.textContent = 'Base64 payload decoding failed.';
+          renderEmpty('Corrupted base64 payload.');
+          primaryBtn.textContent = 'Download unpacked-library.md';
+          return;
+        }
+
+        const actualSha = sha256BytesHex(bytes);
+        if (actualSha !== env.sha256.trim().toLowerCase()) {
+          m1Val.textContent = 'Mismatch';
+          m2Val.textContent = '0';
+          m3Val.textContent = '0';
+          boundaryBanner.textContent = 'Payload SHA-256 digest does not match envelope checksum (' + actualSha.slice(0, 12) + '... vs ' + env.sha256.slice(0, 12) + '...).';
+          renderEmpty('Integrity verification failed.');
+          primaryBtn.textContent = 'Download unpacked-library.md';
+          return;
+        }
+
+        let payload = null;
+        try {
+          payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+        } catch (_) {
+          m1Val.textContent = 'Bad payload';
+          m2Val.textContent = '0';
+          m3Val.textContent = '0';
+          boundaryBanner.textContent = 'Decoded payload is not valid UTF-8 JSON.';
+          renderEmpty('Payload decode failed.');
+          primaryBtn.textContent = 'Download unpacked-library.md';
+          return;
+        }
+
+        const articles = Array.isArray(payload.articles) ? payload.articles : [];
+        const translations = Array.isArray(payload.translations) ? payload.translations : [];
+        const annotations = Array.isArray(payload.annotations) ? payload.annotations : [];
+        const summaries = Array.isArray(payload.summaries) ? payload.summaries : [];
+        const feeds = Array.isArray(payload.feeds) ? payload.feeds : [];
+
+        let badTr = 0;
+        const encoder = new TextEncoder();
+        translations.forEach(function (tr) {
+          const keyBytes = encoder.encode(String(tr.originalText || '') + '-' + String(tr.language || ''));
+          if (!tr.language || sha256BytesHex(keyBytes) !== String(tr.id || '').toLowerCase()) badTr += 1;
+        });
+
+        if (badTr > 0) {
+          m1Val.textContent = 'Key error';
+          m2Val.textContent = String(articles.length);
+          m3Val.textContent = String(translations.length);
+          boundaryBanner.textContent = badTr + ' cached paragraph translation record(s) failed deterministic SHA-256 key verification.';
+          renderEmpty('Translation cache integrity check failed.');
+          primaryBtn.textContent = 'Download unpacked-library.md';
+          return;
+        }
+
+        m1Val.textContent = 'Verified';
+        m2Val.textContent = String(articles.length);
+        m3Val.textContent = String(translations.length);
+        boundaryBanner.textContent = 'SHA-256 envelope and ' + translations.length + ' paragraph cache key(s) verified locally (' + annotations.length + ' highlight(s), ' + feeds.length + ' feed(s); credentials never exported).';
+
+        const annsByArt = new Map();
+        annotations.forEach(function (a) {
+          const k = String(a.articleID || '');
+          if (!annsByArt.has(k)) annsByArt.set(k, []);
+          annsByArt.get(k).push(a);
+        });
+        const sumsByArt = new Map();
+        summaries.forEach(function (s) {
+          const k = String(s.articleID || '');
+          if (!sumsByArt.has(k)) sumsByArt.set(k, []);
+          sumsByArt.get(k).push(s);
+        });
+
+        resultItems.innerHTML = '';
+        if (!articles.length) {
+          renderEmpty('Verified empty GoRead library backup (0 articles).');
+          primaryBtn.textContent = 'Download unpacked-library.md';
+          return;
+        }
+
+        const mdLines = [
+          '# GoRead Unpacked Library Archive',
+          '',
+          '- Backup created (UTC): `' + appleDateToIso(payload.createdAt) + '`',
+          '- Envelope SHA-256: `' + actualSha + '`',
+          '- Articles unpacked: `' + articles.length + '`',
+          ''
+        ];
+
+        articles.forEach(function (art, idx) {
+          const aid = String(art.id || '');
+          const mode = String(art.readingMode || 'original');
+          const scroll = Number(art.lastReadPosition || 0).toFixed(2);
+          const artAnns = annsByArt.get(aid) || [];
+          const li = document.createElement('li');
+          const strong = document.createElement('strong');
+          strong.textContent = '[' + mode + ' · scroll ' + scroll + '] ' + (art.title || 'Untitled');
+          const span = document.createElement('span');
+          span.className = 'mono-url';
+          span.textContent = (art.url || art.domain || '') + (artAnns.length ? (' · ' + artAnns.length + ' highlight(s)') : '');
+          li.appendChild(strong);
+          li.appendChild(span);
+          resultItems.appendChild(li);
+
+          mdLines.push('---', '', '## ' + (idx + 1) + '. ' + (art.title || 'Untitled Article'), '');
+          if (art.url) mdLines.push('- Source: <' + art.url + '>');
+          mdLines.push('- Saved (UTC): `' + appleDateToIso(art.savedAt) + '`');
+          mdLines.push('- Persisted state: `readingMode=' + mode + '` · `status=' + (art.isRead ? 'read' : 'unread') + '` · `scroll=' + scroll + '`', '');
+
+          (sumsByArt.get(aid) || []).forEach(function (sm) {
+            if (sm.headline) {
+              mdLines.push('### Summary (' + (sm.language || 'auto') + ')', '', sm.headline);
+              (sm.takeaways || []).forEach(function (tk) { mdLines.push('- ' + tk); });
+              mdLines.push('');
+            }
+          });
+
+          if (art.originalContent) {
+            const doc = new DOMParser().parseFromString('<body>' + art.originalContent + '</body>', 'text/html');
+            const paras = Array.from(doc.body.querySelectorAll('p, h1, h2, h3, li')).map(function (el) {
+              return (el.textContent || '').replace(/\s+/g, ' ').trim();
+            }).filter(Boolean);
+            const fallback = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+            const prose = paras.length ? paras.join('\n\n') : fallback;
+            if (prose) mdLines.push('### Saved Original Prose', '', prose, '');
+          }
+
+          if (artAnns.length) {
+            mdLines.push('### Highlights & Notes', '');
+            artAnns.forEach(function (an) {
+              if (an.originalExcerpt) {
+                mdLines.push('> ' + String(an.originalExcerpt).replace(/\r?\n/g, '\n> '));
+                if (an.translatedExcerpt && an.translatedExcerpt !== an.originalExcerpt) {
+                  mdLines.push('>', '> ' + String(an.translatedExcerpt).replace(/\r?\n/g, '\n> '));
+                }
+                mdLines.push('');
+              }
+              if (an.note) mdLines.push('- **Note:** ' + an.note, '');
+            });
+          }
+        });
+
+        primaryExport = {
+          filename: 'unpacked-library.md',
+          content: mdLines.join('\n') + '\n',
+          mime: 'text/markdown;charset=utf-8'
+        };
+        primaryBtn.disabled = false;
+        primaryBtn.textContent = 'Download unpacked-library.md';
+
+        const validFeeds = feeds.filter(function (f) { return Boolean(f && f.feedURL); }).map(function (f) {
+          return { title: f.title || f.feedURL, url: f.feedURL };
+        });
+        if (validFeeds.length > 0) {
+          secondaryExport = {
+            filename: 'backup-feeds.opml',
+            content: buildOpml('GoRead Backup Subscriptions', validFeeds),
+            mime: 'text/x-opml;charset=utf-8'
+          };
+          secondaryBtn.textContent = 'Download backup-feeds.opml';
+          secondaryBtn.hidden = false;
+          secondaryBtn.disabled = false;
+        } else {
+          secondaryExport = null;
+          secondaryBtn.hidden = true;
+        }
+      }
+
       function analyzeCurrent() {
         if (activeMode === 'feed') {
           analyzeFeedInput(rawInput.value);
         } else if (activeMode === 'migrate') {
           analyzeMigrateInput(rawInput.value);
-        } else {
+        } else if (activeMode === 'vault') {
           analyzeVaultInput(rawInput.value);
+        } else {
+          analyzeBackupInput(rawInput.value);
         }
       }
 
@@ -1712,6 +2011,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
       tabFeed.addEventListener('click', function () { setMode('feed'); });
       tabMigrate.addEventListener('click', function () { setMode('migrate'); });
       tabVault.addEventListener('click', function () { setMode('vault'); });
+      tabBackup.addEventListener('click', function () { setMode('backup'); });
       sampleSelect.addEventListener('change', function () { loadSample(sampleSelect.value); });
       baseUrlInput.addEventListener('input', analyzeCurrent);
       batchLimitSelect.addEventListener('change', analyzeCurrent);
@@ -1728,6 +2028,8 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
             setMode('migrate');
           } else if (/\.md$/i.test(file.name)) {
             setMode('vault');
+          } else if (/library\.json$/i.test(file.name) || /"format"\s*:\s*"GoReadLibrary"/.test(rawInput.value)) {
+            setMode('backup');
           } else {
             analyzeCurrent();
           }
