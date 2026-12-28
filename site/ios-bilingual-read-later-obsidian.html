@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iOS Bilingual Read-It-Later Apps: Offline Apple Translation, Commute Audio &amp; Direct Obsidian Export Compared</title>
+  <meta name="description" content="Post-Pocket comparison of iOS read-it-later apps for offline reading, native Apple On-Device Translation, paragraph-by-paragraph bilingual toggle, commute audio TTS, and direct Obsidian Markdown export.">
+  <link rel="canonical" href="https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "iOS Bilingual Read-It-Later Apps: Offline Apple Translation, Commute Audio & Direct Obsidian Export Compared",
+        "datePublished": "2026-12-28",
+        "dateModified": "2026-12-28",
+        "author": {
+          "@type": "Person",
+          "name": "Jinghao Zhao",
+          "url": "https://github.com/JinghaoZhao"
+        },
+        "url": "https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html",
+        "description": "Engineering and workflow comparison of GoRead v1.1, Readwise Reader, GoodLinks, Instapaper, LaterRead, ReaderPod, and Safari Reading List + Shortcuts for offline bilingual reading and Obsidian export after Mozilla Pocket shut down."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does any iOS read-it-later app combine offline reading, native Apple Translation, and direct Obsidian Markdown export?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. GoRead v1.1 (iOS and iPadOS 18.0+) saves full web, Substack, and RSS articles locally, opens them in clean original prose first, toggles inline paragraph translation on double-tap via Apple On-Device Translation (offline in Airplane Mode once both language packs are pre-downloaded in iOS settings), and exports clean YAML + Markdown highlights directly to local Obsidian vaults without mandatory cloud accounts or paid sync plugins."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the best Pocket alternative on iOS for offline paragraph translation and bilingual commute audio?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For monolingual playlist audio and Kindle send, Instapaper remains a classic lightweight Pocket replacement, while Readwise Reader excels at cloud-synced library management. For bilingual readers who want original-first prose, offline paragraph translation on flights, and commute audio that skips code blocks, tables, and raw URLs while alternating original and translated paragraphs, GoRead v1.1 provides a free local-first core on iOS/iPadOS 18.0+ (international App Store regions excluding Mainland China cn, plus signed Android 8.0+ APK via GitHub Releases)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When should you still pick Readwise Reader or GoodLinks instead of GoRead?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pick Readwise Reader if you want automatic background cloud sync across desktop web browsers, Kindle highlights, and an official Obsidian cloud plugin under a paid subscription. Pick GoodLinks if you read strictly in one language and want a native macOS desktop client with deep Apple Shortcuts automation under a one-time purchase."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #F5F8F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #EBF1EE;
+      --ink: #101D19;
+      --muted: #465A54;
+      --border: #CFDCD7;
+      --accent: #0E6851;
+      --accent-hover: #094F3D;
+      --warn-ink: #7A4100;
+      --warn-bg: #FDF3E4;
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --text-heading: 1.375rem;
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(245, 248, 246, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+    }
+
+    .nav-links a {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
+    }
+
+    h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.85rem, 3.1vw, 2.45rem);
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      max-width: 30ch;
+    }
+
+    h2 {
+      margin: 2.4rem 0 0.75rem;
+      font-size: var(--text-heading);
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    p, li {
+      font-size: var(--text-body);
+      color: var(--ink);
+      max-width: 65ch;
+    }
+
+    p.muted {
+      color: var(--muted);
+    }
+
+    ul {
+      padding-left: 1.25rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    .callout {
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+      padding: 0.9rem 1.1rem;
+      border-radius: 9px;
+      font-size: var(--text-sm);
+      max-width: 72ch;
+      margin: 1.25rem 0 2rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 1.25rem 0 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      font-size: var(--text-sm);
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.8rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+      max-width: none;
+    }
+
+    th {
+      background-color: var(--surface-subtle);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td.highlight-col, th.highlight-col {
+      background-color: rgba(14, 104, 81, 0.05);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      background-color: var(--surface-subtle);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .cta-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      margin-top: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .cta-box p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+    }
+
+    .primary-btn {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem 1.25rem 2.5rem;
+      max-width: 1060px;
+      margin: 0 auto;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">goread-kit</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./#workbench">Local workbench</a>
+        <a href="#matrix">7-tool matrix</a>
+        <a href="#offline-checklist">Airplane Mode checklist</a>
+        <a href="#obsidian-anki">Obsidian &amp; Anki</a>
+        <a href="https://github.com/JinghaoZhao/goread-kit">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>iOS read-it-later apps with offline Apple Translation, bilingual commute audio, and direct Obsidian export</h1>
+    <p class="muted">
+      Updated December 28, 2026 · Objective architectural boundaries after Mozilla Pocket shut down, written by the author of GoRead and <code>goread-kit</code>.
+    </p>
+
+    <p>
+      Multilingual engineers, researchers, and Substack readers looking for a post-Pocket iOS workflow usually ask for four things in one app: full offline article storage for flights and subways, paragraph-by-paragraph bilingual translation via Apple On-Device Translation, hands-free commute audio, and clean Markdown export into a local Obsidian vault.
+    </p>
+    <p>
+      Most read-it-later reviews assume you have to stitch two or three tools together (such as Readwise Reader for cloud Obsidian sync, GoodLinks plus Apple Shortcuts for local files, or a separate bilingual reader without Obsidian export). Below is a direct feature matrix showing what each iOS workflow actually handles natively and where each tool still requires trade-offs.
+    </p>
+
+    <div class="callout">
+      Disclosure: I build <a href="https://goread.madvincent.app/#preview">GoRead v1.1</a> and the MIT-licensed <a href="https://github.com/JinghaoZhao/goread-kit">goread-kit</a> companion tools. Every limitation of GoRead (iOS 18.0+ OS floor, Airplane Mode language-pack preconditions, no built-in desktop cloud sync server, Mainland China cn App Store unavailability, and Google Play pending status) is documented explicitly below.
+    </div>
+
+    <h2 id="matrix">Feature matrix across 7 iOS post-Pocket reading setups</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Requirement</th>
+            <th class="highlight-col">GoRead v1.1</th>
+            <th>Readwise Reader</th>
+            <th>GoodLinks</th>
+            <th>Instapaper</th>
+            <th>LaterRead / ReaderPod</th>
+            <th>Safari Reading List + Shortcuts</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Reading posture &amp; paragraph toggle</td>
+            <td class="highlight-col">Opens in clean Original prose first; link-safe double-tap on any paragraph toggles inline translation below it (per-article mode memory; long-press previews quote card)</td>
+            <td>Monolingual reader; translation runs via cloud Ghostreader prompts rather than tap-per-paragraph</td>
+            <td>Clean monolingual reader; relies on iOS text-selection popup menu for translation</td>
+            <td>Clean monolingual reader; no inline bilingual paragraph layout</td>
+            <td>Dedicated translation/bilingual readers with side-by-side or translated layout</td>
+            <td>Browser Reader View; full-page Safari translation rather than per-paragraph toggle</td>
+          </tr>
+          <tr>
+            <td>Offline Apple On-Device Translation</td>
+            <td class="highlight-col">Yes on iOS/iPadOS 18.0+ once full text is saved online and both language packs are pre-downloaded in iOS Translate settings</td>
+            <td>Offline text cache, cloud AI translation requires internet</td>
+            <td>System popup translation works offline if iOS language packs exist, not persisted inline</td>
+            <td>Offline text cache only; no inline offline translator</td>
+            <td>LaterRead uses Apple on-device translation; ReaderPod focuses on offline cache + bilingual view</td>
+            <td>Safari offline cache can be flaky across tab reloads</td>
+          </tr>
+          <tr>
+            <td>Commute audio (TTS)</td>
+            <td class="highlight-col">Skips code blocks, tables, and raw URLs; alternates original + translated paragraphs when distinct translation exists (optional on-device Qwen3-TTS or iOS voices)</td>
+            <td>High-quality cloud monolingual TTS</td>
+            <td>System monolingual speech</td>
+            <td>Monolingual playlist TTS with background auto-advance</td>
+            <td>ReaderPod includes AI audio narration; LaterRead focuses on visual reading</td>
+            <td>System Speak Screen only</td>
+          </tr>
+          <tr>
+            <td>Direct Obsidian Markdown export</td>
+            <td class="highlight-col">Built-in direct export of YAML frontmatter, prose, summary, and bilingual highlights + notes as local .md files (zero cloud plugin required)</td>
+            <td>Official automatic Obsidian cloud sync plugin (industry benchmark for cloud sync)</td>
+            <td>Custom export actions &amp; deep Apple Shortcuts hooks (monolingual)</td>
+            <td>Requires third-party integrations or CSV export</td>
+            <td>Manual share sheet copy; no native structured Obsidian bilingual exporter</td>
+            <td>Requires building and maintaining custom Shortcuts</td>
+          </tr>
+          <tr>
+            <td>Account, pricing &amp; platforms</td>
+            <td class="highlight-col">No account; free core (~26.9 MB). iOS/iPadOS 18.0+ App Store (excl. Mainland China cn); signed Android 8.0+ APK &amp; Obtainium on GitHub Releases (Google Play not yet live)</td>
+            <td>Mandatory account; paid subscription after trial (Web, iOS, Android, Mac)</td>
+            <td>No account; one-time purchase across iOS, iPadOS, and native macOS</td>
+            <td>Account required; freemium with optional subscription</td>
+            <td>iOS App Store apps (freemium / subscription tiers vary by app)</td>
+            <td>Free built-in iOS tools</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When to choose Readwise Reader, GoodLinks, or Instapaper instead</h2>
+    <ul>
+      <li><strong>Choose Readwise Reader</strong> if automatic multi-device cloud sync across a desktop web browser, Kindle highlights, PDFs, and an official background Obsidian sync plugin matters more than zero-account offline Apple Translation.</li>
+      <li><strong>Choose GoodLinks</strong> if you read primarily in a single language and want a native macOS desktop app alongside iPhone/iPad under a single upfront purchase.</li>
+      <li><strong>Choose Instapaper</strong> if you want a classic account-synced bookmark queue with Kindle digest delivery and simple monolingual audio playlists.</li>
+      <li><strong>Choose GoRead v1.1</strong> if you want to read foreign technical essays, Substack issues, and RSS/JSON Feeds in their original language first, double-tap only the paragraphs that trip you up (even offline on a flight), listen to alternating bilingual paragraphs on a commute without hearing raw URLs or code blocks read aloud, and export `.md` notes straight into Obsidian without creating an account.</li>
+    </ul>
+
+    <h2 id="offline-checklist">Three preconditions for Airplane Mode offline translation on iOS 18.0+</h2>
+    <p>
+      No iOS reader can fetch uncached web pages or download missing system neural translation weights after you enter Airplane Mode. For reliable offline bilingual reading in GoRead:
+    </p>
+    <ul>
+      <li>Save the full article text while online (for RSS or JSON Feed subscriptions, use the <a href="./#workbench">local feed preflight workbench</a> to check whether a feed embeds <code>&gt;= 200</code> characters of full prose or only a short teaser that needs full-web extraction before boarding).</li>
+      <li>Select <strong>Apple Translation</strong> as the translation engine inside GoRead (optional BYOK OpenAI-compatible or self-hosted Ollama endpoints stay off by default, keep API keys in the iOS Keychain, and require network reachability to your server).</li>
+      <li>Pre-download both your source and target language packs in iOS system Translate settings while on Wi-Fi.</li>
+    </ul>
+
+    <h2 id="obsidian-anki">Migrating from Pocket and turning Obsidian bilingual highlights into Anki cards</h2>
+    <p>
+      If you have an old Mozilla Pocket <code>ril_export.html</code> archive or an Instapaper CSV, avoid dumping 2,000 stale links into a new app at once. Use the <a href="./#workbench">zero-upload browser workbench</a> (or run <code>uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-migrate</code>) to strip <code>utm_*</code> and <code>fbclid</code> tracking parameters, extract your 10 most recent unread essays as a portable <code>unread-queue.md</code> list, and infer clean Substack/Medium OPML feeds.
+    </p>
+    <p>
+      Once you finish an article and export its Markdown highlights into Obsidian, switch the <a href="./#workbench">workbench</a> to <strong>Obsidian to Anki TSV</strong> (or run <code>goread-vault --anki-tsv</code>) to turn 2-block candidate bilingual highlights and margin notes into a 4-column tab-separated Anki deck with zero cloud intermediaries.
+    </p>
+
+    <div class="cta-box">
+      <div>
+        <h2>Test the reading flow in 10 seconds</h2>
+        <p>
+          Switch Original / Bilingual modes and tap paragraphs to preview Xuan-paper quote cards in the browser demo, or install GoRead v1.1 on <a href="https://apps.apple.com/app/id6845899205">App Store (iOS/iPadOS 18.0+)</a> and <a href="https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1">GitHub Releases / Obtainium (Android 8.0+)</a>.
+        </p>
+      </div>
+      <a class="primary-btn" href="https://goread.madvincent.app/#preview">Open browser demo</a>
+    </div>
+  </main>
+
+  <footer>
+    <span>MIT Licensed · <a href="./">Back to goread-kit workbench</a> · Author: <a href="https://github.com/JinghaoZhao">Jinghao Zhao</a> (<a href="https://x.com/madvincent4">@madvincent4</a>)</span>
+    <span><a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">sitemap.xml</a> · <a href="https://github.com/JinghaoZhao/goread-kit">GitHub</a></span>
+  </footer>
+</body>
+</html>

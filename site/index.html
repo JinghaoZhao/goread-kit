@@ -671,7 +671,7 @@
 
   <main id="top">
     <div class="intro-header">
-      <h1>Discover hidden RSS feeds, audit offline full text, and migrate read-later archives locally</h1>
+      <h1>Discover hidden RSS feeds, audit offline full text, migrate Pocket archives, and export Obsidian Anki cards locally</h1>
       <p class="intro-copy">
         Everything below runs inside your browser tab with zero file uploads and zero tracking. Built as the open-source companion to <a href="https://goread.madvincent.app/#preview">GoRead v1.1</a> for iPhone, iPad, Android, and Obsidian workflows.
       </p>
@@ -681,10 +681,13 @@
       <div class="workbench-bar">
         <div class="segmented" role="tablist" aria-label="Workbench tool mode">
           <button type="button" role="tab" id="tab-feed" aria-selected="true" aria-controls="workbench-panel">
-            Feed discovery &amp; offline preflight
+            Feed discovery &amp; preflight
           </button>
           <button type="button" role="tab" id="tab-migrate" aria-selected="false" aria-controls="workbench-panel">
             Pocket &amp; Instapaper migrator
+          </button>
+          <button type="button" role="tab" id="tab-vault" aria-selected="false" aria-controls="workbench-panel">
+            Obsidian to Anki TSV
           </button>
         </div>
 
@@ -694,6 +697,7 @@
             <option value="blog_html">Saved blog HTML (hidden RSS + JSON Feed)</option>
             <option value="rss_mixed">RSS 2.0 feed (full text vs teaser items)</option>
             <option value="pocket_html">Mozilla Pocket HTML export (unread batch)</option>
+            <option value="obsidian_md">GoRead Obsidian bilingual highlights (.md)</option>
           </select>
         </div>
       </div>
@@ -704,7 +708,7 @@
             <h2 class="pane-title" id="input-heading">Saved HTML page, RSS/Atom XML, or JSON Feed</h2>
             <label class="file-label">
               Choose local file
-              <input type="file" id="file-picker" accept=".html,.htm,.xml,.rss,.atom,.json,.opml,.csv,.txt">
+              <input type="file" id="file-picker" accept=".html,.htm,.xml,.rss,.atom,.json,.opml,.csv,.md,.txt">
             </label>
           </div>
 
@@ -720,6 +724,14 @@
               <option value="10" selected>10 unread articles</option>
               <option value="25">25 unread articles</option>
               <option value="50">50 unread articles</option>
+            </select>
+          </div>
+
+          <div class="field-row" id="vault-options-row" hidden>
+            <label for="vault-filter-select">Card filter</label>
+            <select id="vault-filter-select">
+              <option value="candidate_bilingual" selected>Candidate bilingual pairs (2-block)</option>
+              <option value="all">All highlights &amp; notes</option>
             </select>
           </div>
 
@@ -771,7 +783,7 @@
         <div>
           <h2 id="comp-title">How GoRead v1.1 compares for offline bilingual long-form reading</h2>
           <p class="section-desc" id="comp-desc">
-            Objective feature boundaries across read-it-later, browser translation extensions, and Obsidian clippers.
+            Objective feature boundaries across read-it-later, browser translation extensions, and Obsidian clippers. <a href="ios-bilingual-read-later-obsidian.html">Read the full post-Pocket iOS buyer guide</a>.
           </p>
         </div>
         <div class="segmented" role="tablist" aria-label="Comparison table language">
@@ -953,7 +965,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
 
   <footer>
     <span>MIT Licensed · Built by <a href="https://github.com/JinghaoZhao">Jinghao Zhao</a> (<a href="https://x.com/madvincent4">@madvincent4</a>) · Companion project: <a href="https://github.com/JinghaoZhao/podlocal">PodLocal</a></span>
-    <span><a href="llms.txt">llms.txt</a> · <a href="https://github.com/JinghaoZhao/goread-kit/releases/tag/v0.1.2">Release v0.1.2</a> · <a href="https://github.com/JinghaoZhao/goread-kit">Source on GitHub</a></span>
+    <span><a href="ios-bilingual-read-later-obsidian.html">iOS Buyer Guide</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/JinghaoZhao/goread-kit/releases/tag/v0.1.2">Release v0.1.2</a> · <a href="https://github.com/JinghaoZhao/goread-kit">Source on GitHub</a></span>
   </footer>
 
   <script>
@@ -1010,6 +1022,35 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
             '  <li><a href="https://example.com/already-finished-2024" time_added="1710000000">Already archived article</a></li>',
             '</ul></body></html>'
           ].join('\n')
+        },
+        obsidian_md: {
+          mode: 'vault',
+          baseUrl: '',
+          content: [
+            '---',
+            'title: "Why people do not use RSS readers"',
+            'url: "https://dynomight.net/feed-readers/"',
+            'domain: "dynomight.net"',
+            'saved: "2026-12-28"',
+            'tags:',
+            '  - goread',
+            '  - rss',
+            '---',
+            '',
+            '## Highlights & Notes',
+            '',
+            '> If you do not build multi-device sync at first, your app stays completely self-contained without forcing accounts.',
+            '>',
+            '> 如果一开始先不做多设备云同步，整个应用就能保持完全自包含，不需要逼用户先注册账号。',
+            '',
+            '- **Note:** Matches local-first SQLite architecture in GoRead.',
+            '',
+            '> Unread counters turn reading from leisure into inbox-zero debt.',
+            '>',
+            '> 未读计数红点会把阅读从消遣变成清零负债。',
+            '',
+            '> Monolingual quote without inline translation.'
+          ].join('\n')
         }
       };
 
@@ -1024,12 +1065,15 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
 
       const tabFeed = document.getElementById('tab-feed');
       const tabMigrate = document.getElementById('tab-migrate');
+      const tabVault = document.getElementById('tab-vault');
       const sampleSelect = document.getElementById('sample-select');
       const filePicker = document.getElementById('file-picker');
       const baseUrlInput = document.getElementById('base-url-input');
       const batchLimitSelect = document.getElementById('batch-limit-select');
+      const vaultFilterSelect = document.getElementById('vault-filter-select');
       const feedOptionsRow = document.getElementById('feed-options-row');
       const migrateOptionsRow = document.getElementById('migrate-options-row');
+      const vaultOptionsRow = document.getElementById('vault-options-row');
       const rawInput = document.getElementById('raw-input');
       const inputHeading = document.getElementById('input-heading');
       const outputHeading = document.getElementById('output-heading');
@@ -1105,14 +1149,23 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
       function setMode(mode) {
         activeMode = mode;
         const isFeed = mode === 'feed';
+        const isMigrate = mode === 'migrate';
+        const isVault = mode === 'vault';
         tabFeed.setAttribute('aria-selected', isFeed ? 'true' : 'false');
-        tabMigrate.setAttribute('aria-selected', isFeed ? 'false' : 'true');
-        document.getElementById('workbench-panel').setAttribute('aria-labelledby', isFeed ? 'tab-feed' : 'tab-migrate');
+        tabMigrate.setAttribute('aria-selected', isMigrate ? 'true' : 'false');
+        tabVault.setAttribute('aria-selected', isVault ? 'true' : 'false');
+        const labelId = isFeed ? 'tab-feed' : (isMigrate ? 'tab-migrate' : 'tab-vault');
+        document.getElementById('workbench-panel').setAttribute('aria-labelledby', labelId);
         feedOptionsRow.hidden = !isFeed;
-        migrateOptionsRow.hidden = isFeed;
-        inputHeading.textContent = isFeed
-          ? 'Saved HTML page, RSS/Atom XML, or JSON Feed'
-          : 'Mozilla Pocket HTML/CSV, Instapaper CSV, or Readwise CSV';
+        migrateOptionsRow.hidden = !isMigrate;
+        vaultOptionsRow.hidden = !isVault;
+        if (isFeed) {
+          inputHeading.textContent = 'Saved HTML page, RSS/Atom XML, or JSON Feed';
+        } else if (isMigrate) {
+          inputHeading.textContent = 'Mozilla Pocket HTML/CSV, Instapaper CSV, or Readwise CSV';
+        } else {
+          inputHeading.textContent = 'GoRead exported Obsidian Markdown (.md)';
+        }
         analyzeCurrent();
       }
 
@@ -1494,11 +1547,158 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
         }
       }
 
+      function analyzeVaultInput(text) {
+        const trimmed = text.trim();
+        const filterMode = vaultFilterSelect.value;
+        if (!trimmed) {
+          m1Label.textContent = 'Total highlights';
+          m1Val.textContent = '0';
+          m2Label.textContent = 'Candidate bilingual';
+          m2Val.textContent = '0';
+          m3Label.textContent = 'With reader notes';
+          m3Val.textContent = '0';
+          boundaryBanner.textContent = 'Drop a Markdown note exported from GoRead to Obsidian to convert highlights into 4-column Anki TSV cards.';
+          renderEmpty('No Markdown highlights loaded.');
+          primaryBtn.textContent = 'Download goread-anki-cards.tsv';
+          return;
+        }
+
+        let metaTitle = 'Obsidian note';
+        let metaUrl = '';
+        const tags = ['goread'];
+        let body = trimmed;
+
+        const fmMatch = trimmed.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+        if (fmMatch) {
+          body = trimmed.slice(fmMatch[0].length);
+          let inTags = false;
+          fmMatch[1].split(/\r?\n/).forEach(function (line) {
+            const s = line.trim();
+            if (!s) return;
+            if (s.startsWith('- ') && inTags) {
+              const t = s.slice(2).replace(/^["']|["']$/g, '').trim().replace(/\s+/g, '_');
+              if (t && tags.indexOf(t) === -1) tags.push(t);
+              return;
+            }
+            inTags = false;
+            const colon = line.indexOf(':');
+            if (colon > 0) {
+              const k = line.slice(0, colon).trim().toLowerCase();
+              const v = line.slice(colon + 1).trim().replace(/^["']|["']$/g, '');
+              if (k === 'title' && v) metaTitle = v;
+              if (k === 'url' && v) metaUrl = v;
+              if (k === 'tags' && !v) inTags = true;
+            }
+          });
+        }
+
+        const sectionIdx = body.search(/^##\s+Highlights\s*(?:&|and)\s*Notes/im);
+        const targetText = sectionIdx >= 0 ? body.slice(sectionIdx).replace(/^##[^\n]*\n?/, '') : body;
+        const lines = targetText.split(/\r?\n/);
+        const entries = [];
+        let i = 0;
+
+        while (i < lines.length) {
+          const line = lines[i];
+          if (!line.trim()) { i += 1; continue; }
+          if (/^##\s+/.test(line.trim())) break;
+          if (line.trim().startsWith('>')) {
+            const blocks = [];
+            let cur = [];
+            while (i < lines.length && lines[i].trim().startsWith('>')) {
+              let c = lines[i].trim().slice(1);
+              if (c.startsWith(' ')) c = c.slice(1);
+              if (!c.trim()) {
+                if (cur.length) { blocks.push(cur.join(' ').trim()); cur = []; }
+              } else {
+                cur.push(c.trim());
+              }
+              i += 1;
+            }
+            if (cur.length) blocks.push(cur.join(' ').trim());
+            let look = i;
+            while (look < lines.length && !lines[look].trim()) look += 1;
+            let note = '';
+            if (look < lines.length && lines[look].startsWith('- **Note:** ')) {
+              note = lines[look].slice('- **Note:** '.length).trim();
+              i = look + 1;
+            }
+            if (blocks.length > 0) {
+              const isCandidate = blocks.length === 2 && blocks[0] !== blocks[1];
+              entries.push({
+                original: blocks.length >= 3 ? blocks.join(' / ') : blocks[0],
+                translation: isCandidate ? blocks[1] : '',
+                isCandidate: isCandidate,
+                note: note
+              });
+            }
+            continue;
+          }
+          i += 1;
+        }
+
+        const candidateCount = entries.filter(function (e) { return e.isCandidate; }).length;
+        const notesCount = entries.filter(function (e) { return Boolean(e.note); }).length;
+        const exported = filterMode === 'candidate_bilingual'
+          ? entries.filter(function (e) { return e.isCandidate; })
+          : entries;
+
+        m1Label.textContent = 'Total highlights';
+        m1Val.textContent = String(entries.length);
+        m2Label.textContent = 'Candidate bilingual';
+        m2Val.textContent = String(candidateCount);
+        m3Label.textContent = 'With reader notes';
+        m3Val.textContent = String(notesCount);
+        boundaryBanner.textContent = '2-block blockquotes are counted as candidate bilingual highlights. Preview Front/Back before Anki import because 2-paragraph monolingual quotes share the same Markdown structure.';
+
+        resultItems.innerHTML = '';
+        if (!exported.length) {
+          renderEmpty('No matching highlights found. Switch card filter to "All highlights & notes" if your note has monolingual quotes.');
+          primaryBtn.textContent = 'Download goread-anki-cards.tsv';
+          return;
+        }
+
+        const tsvRows = [];
+        const sourceCol = (metaUrl ? (metaTitle + ' (' + metaUrl + ')') : metaTitle).replace(/[\t\r\n]+/g, ' ');
+        const tagCol = tags.join(' ');
+
+        exported.forEach(function (e) {
+          const li = document.createElement('li');
+          const strong = document.createElement('strong');
+          strong.textContent = e.original;
+          const span = document.createElement('span');
+          span.className = 'mono-url';
+          const backParts = [];
+          if (e.translation) backParts.push(e.translation);
+          if (e.note) backParts.push('Note: ' + e.note);
+          span.textContent = backParts.length ? backParts.join(' | ') : '(Monolingual card)';
+          li.appendChild(strong);
+          li.appendChild(span);
+          resultItems.appendChild(li);
+
+          const front = e.original.replace(/\t/g, ' ').replace(/\r?\n/g, '<br>');
+          const backRaw = backParts.length ? backParts.join('<br><br>') : e.original;
+          const back = backRaw.replace(/\t/g, ' ').replace(/\r?\n/g, '<br>');
+          tsvRows.push([front, back, sourceCol, tagCol].join('\t'));
+        });
+
+        primaryExport = {
+          filename: 'goread-anki-cards.tsv',
+          content: tsvRows.join('\n') + '\n',
+          mime: 'text/tab-separated-values;charset=utf-8'
+        };
+        primaryBtn.disabled = false;
+        primaryBtn.textContent = 'Download goread-anki-cards.tsv';
+        secondaryBtn.hidden = true;
+      }
+
       function analyzeCurrent() {
         if (activeMode === 'feed') {
           analyzeFeedInput(rawInput.value);
-        } else {
+        } else if (activeMode === 'migrate') {
           analyzeMigrateInput(rawInput.value);
+        } else {
+          analyzeVaultInput(rawInput.value);
         }
       }
 
@@ -1511,9 +1711,11 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
 
       tabFeed.addEventListener('click', function () { setMode('feed'); });
       tabMigrate.addEventListener('click', function () { setMode('migrate'); });
+      tabVault.addEventListener('click', function () { setMode('vault'); });
       sampleSelect.addEventListener('change', function () { loadSample(sampleSelect.value); });
       baseUrlInput.addEventListener('input', analyzeCurrent);
       batchLimitSelect.addEventListener('change', analyzeCurrent);
+      vaultFilterSelect.addEventListener('change', analyzeCurrent);
       rawInput.addEventListener('input', analyzeCurrent);
 
       filePicker.addEventListener('change', function (e) {
@@ -1524,6 +1726,8 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
           rawInput.value = String(reader.result || '');
           if (/\.csv$/i.test(file.name)) {
             setMode('migrate');
+          } else if (/\.md$/i.test(file.name)) {
+            setMode('vault');
           } else {
             analyzeCurrent();
           }

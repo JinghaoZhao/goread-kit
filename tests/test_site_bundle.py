@@ -36,9 +36,32 @@ class TestSiteBundle(unittest.TestCase):
         self.assertIn("Google Play", html)
         self.assertTrue("not yet live" in html or "pending" in html)
         self.assertIn("Mainland China", html)
+        self.assertIn('id="tab-vault"', html)
+        self.assertIn("goread-anki-cards.tsv", html)
         self.assertIn("https://goread.madvincent.app/#preview", html)
         self.assertIn("https://apps.apple.com/app/id6845899205", html)
         self.assertIn("https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1", html)
+
+    def test_buyer_guide_page_json_ld_and_honest_boundaries(self) -> None:
+        guide_path = SITE_DIR / "ios-bilingual-read-later-obsidian.html"
+        self.assertTrue(guide_path.is_file())
+        guide = guide_path.read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", guide)
+        self.assertNotIn(" \u2013 ", guide)
+        self.assertNotRegex(guide, r"transition\s*:\s*all")
+        self.assertNotIn("goread.madvincent.app/android", guide)
+        self.assertNotIn("goread.madvincent.app/pocket-alternative", guide)
+        self.assertIn("Mainland China cn", guide)
+        self.assertIn("Google Play not yet live", guide)
+        m = re.search(
+            r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
+            guide,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(m)
+        payload = json.loads(m.group(1))
+        types = {node.get("@type") for node in payload.get("@graph", [])}
+        self.assertEqual(types, {"TechArticle", "FAQPage"})
 
     def test_llms_txt_sitemap_and_robots_exist_with_honest_claims(self) -> None:
         llms = (SITE_DIR / "llms.txt").read_text(encoding="utf-8")
@@ -50,6 +73,7 @@ class TestSiteBundle(unittest.TestCase):
         self.assertIn("Google Play Store listing is not yet live", llms)
         self.assertNotIn("goread.madvincent.app/android", llms)
         self.assertNotIn("goread.madvincent.app/pocket-alternative", llms)
+        self.assertIn("https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html", sitemap)
         self.assertIn("https://zhaojinghao.com/goread-kit/llms.txt", sitemap)
         self.assertIn("Sitemap: https://zhaojinghao.com/goread-kit/sitemap.xml", robots)
 

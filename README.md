@@ -11,7 +11,7 @@ Built around **[GoRead](https://goread.madvincent.app/#preview)** (`v1.1`, iOS /
 
 - **Zero third-party Python dependencies** (Python 3.9+ standard library only)
 - **Zero network calls** (100% offline local file processing; privacy-safe `--stats` defaults)
-- **Live Zero-Upload Browser Workbench (`GitHub Pages`)**: **[https://zhaojinghao.com/goread-kit/](https://zhaojinghao.com/goread-kit/)** (discover hidden blog RSS/Atom/JSON Feeds, run offline full-text preflight, and convert Pocket/Instapaper exports to `.opml` / `.md` directly in your browser tab — plus [`llms.txt`](https://zhaojinghao.com/goread-kit/llms.txt))
+- **Live Zero-Upload Browser Workbench (`GitHub Pages`)**: **[https://zhaojinghao.com/goread-kit/](https://zhaojinghao.com/goread-kit/)** (runs all 3 tools directly in your browser tab with zero uploads: discover hidden blog RSS/Atom/JSON Feeds & audit full text, convert Pocket/Instapaper exports to `.opml` / `.md`, and turn Obsidian bilingual `.md` highlights into 4-column Anki `.tsv` cards — plus [Post-Pocket iOS Buyer Guide](https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html) & [`llms.txt`](https://zhaojinghao.com/goread-kit/llms.txt))
 - **One-line execution via `uvx` or `pipx`** (`goread-migrate`, `goread-vault`, `goread-feed-preflight`) — or run directly with `python3` after cloning
 - **MIT Licensed**
 - **Full Architectural Comparison & Buyer FAQ:** [English Comparison (`GoRead` vs. `GoodLinks`, `Readwise Reader`, `Voicepaper`, `Feedglot`, `Obsidian Web Clipper`)](docs/ios-bilingual-read-later-comparison.md) · [中文横向对比与 Pocket 停服迁移 / Obsidian 离线双语指南](docs/zh-ios-bilingual-read-later-comparison.md)
