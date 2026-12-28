@@ -50,8 +50,8 @@ class TestSiteBundle(unittest.TestCase):
         self.assertIn("Google Play Store listing is not yet live", llms)
         self.assertNotIn("goread.madvincent.app/android", llms)
         self.assertNotIn("goread.madvincent.app/pocket-alternative", llms)
-        self.assertIn("https://jinghaozhao.github.io/goread-kit/llms.txt", sitemap)
-        self.assertIn("Sitemap: https://jinghaozhao.github.io/goread-kit/sitemap.xml", robots)
+        self.assertIn("https://zhaojinghao.com/goread-kit/llms.txt", sitemap)
+        self.assertIn("Sitemap: https://zhaojinghao.com/goread-kit/sitemap.xml", robots)
 
 
 if __name__ == "__main__":

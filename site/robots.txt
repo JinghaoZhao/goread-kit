@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jinghaozhao.github.io/goread-kit/sitemap.xml
+Sitemap: https://zhaojinghao.com/goread-kit/sitemap.xml
