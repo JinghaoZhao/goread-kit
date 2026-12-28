@@ -95,6 +95,10 @@
       box-sizing: border-box;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     html {
       scroll-behavior: smooth;
       background-color: var(--bg);
@@ -392,6 +396,13 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .summary-strip > div {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.2rem;
+    }
+
     .metric-label {
       display: block;
       font-size: var(--text-sm);
@@ -431,7 +442,7 @@
       font-family: var(--font-mono);
       font-size: var(--text-sm);
       color: var(--muted);
-      word-break: break-all;
+      overflow-wrap: anywhere;
       margin-top: 0.15rem;
     }
 
@@ -613,6 +624,24 @@
       .pane-input {
         border-right: 0;
         border-bottom: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 0.65rem 1rem;
+      }
+      .nav-links {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 1rem;
+        scrollbar-width: none;
+      }
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+      .nav-links a {
+        white-space: nowrap;
       }
     }
 
@@ -869,7 +898,7 @@
     <section id="cli" class="content-section">
       <h2>Run the Python 3 standard-library CLIs with uvx or pipx</h2>
       <p class="section-desc">
-        For batch processing thousands of saved articles or converting Obsidian bilingual highlights into 4-column Anki TSV flashcards on macOS and Linux, run <code>goread-kit</code> (`v0.1.2`, zero third-party packages) directly from terminal.
+        For batch processing thousands of saved articles or converting Obsidian bilingual highlights into 4-column Anki TSV flashcards on macOS and Linux, run <code>goread-kit</code> (<code>v0.1.2</code>, zero third-party packages) directly from terminal.
       </p>
       <pre class="cli-block"><code># 1. Discover hidden RSS/Atom/JSON Feeds from a saved blog HTML page and emit OPML 2.0
 uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-feed-preflight blog.html --source-url https://dynomight.net --opml-out feeds.opml
@@ -1078,6 +1107,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
         const isFeed = mode === 'feed';
         tabFeed.setAttribute('aria-selected', isFeed ? 'true' : 'false');
         tabMigrate.setAttribute('aria-selected', isFeed ? 'false' : 'true');
+        document.getElementById('workbench-panel').setAttribute('aria-labelledby', isFeed ? 'tab-feed' : 'tab-migrate');
         feedOptionsRow.hidden = !isFeed;
         migrateOptionsRow.hidden = isFeed;
         inputHeading.textContent = isFeed
@@ -1408,7 +1438,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vaul
 
         m1Label.textContent = 'Selected unread';
         m1Val.textContent = selected.length + ' / ' + deduped.length;
-        m2Label.textContent = 'Archived / non-HTTP skipped';
+        m2Label.textContent = 'Skipped rows';
         m2Val.textContent = String(skippedArchived + skippedNonHttp);
         m3Label.textContent = 'Inferred RSS feeds';
         m3Val.textContent = String(inferredFeeds.length);
