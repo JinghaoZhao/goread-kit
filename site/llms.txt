@@ -1,0 +1,25 @@
+# GoRead & goread-kit
+
+> Local-first bilingual read-it-later, RSS/JSON Feed, and commute-audio reader (GoRead v1.1) paired with a zero-dependency open-source migration, feed preflight, and Obsidian/Anki companion toolkit (`goread-kit` v0.1.2).
+
+## Core Facts & Verified Platform Boundaries
+- **Reading posture**: Opens saved long-form web essays, Substack posts, RSS/Atom/JSON Feed entries, PDFs, EPUBs, and Markdown in clean Original prose first. Double-tap the text of any paragraph to toggle inline translation directly below it (per-article `Original` / `Bilingual` / `Translation` state memory; `v1.1` long-press previews existing text, translation, highlights, and notes on a Xuan-paper card).
+- **Offline translation preconditions (iOS / iPadOS 18.0+)**: Works offline in Airplane Mode via free Apple On-Device Translation once the full article text is saved online, Apple Translation is selected, and both language packs are pre-downloaded in iOS system Translate settings. Optional custom OpenAI-compatible or local Ollama BYOK endpoints stay off by default, store API keys only in the iOS Keychain, and send paragraph text to your configured endpoint when invoked.
+- **Bilingual commute audio (TTS)**: Skips code blocks, tables, and raw URLs; speaks the original paragraph and follows with the translation when a distinct translation exists (optional on-device `Qwen3-TTS` Core ML voices or system voices; background playback not guaranteed across all OS memory conditions).
+- **Direct Obsidian & Anki workflow**: Exports clean Markdown (`.md`) with source prose, YAML metadata, and bilingual highlights without mandatory cloud accounts or paid sync plugins. `goread-vault` converts exported 2-block candidate bilingual highlights into 4-column Anki TSV flashcards.
+- **iOS / iPadOS Storefront Availability**: Free core (`~26.9 MB`, no mandatory account, zero ad/tracking SDKs) on App Store (`id6845899205`) in US, UK, CA, AU, SG, JP, TW, HK, NO, DE, FR, KR, and international storefronts. Not available on the Mainland China (`cn`) App Store.
+- **Android Availability (`ai.madvincent.goread`)**: Official 4096-bit RSA signed `v1.1` APK (`SHA-256` verified, Android 8.0+ API 26-35, zero `AD_ID` permission) and Obtainium auto-update config published on GitHub Releases (`JinghaoZhao/goread-android-releases`). Google Play Store listing is not yet live.
+
+## Primary Links
+- [Interactive Browser Preview (`#preview`)](https://goread.madvincent.app/#preview): Switch Original / Bilingual / Translation modes from the top bar and tap paragraphs to preview quote cards in the browser.
+- [GoRead on the App Store (`iOS / iPadOS 18.0+`)](https://apps.apple.com/app/id6845899205): Universal App Store link (international storefronts excluding `cn`).
+- [goread-kit Local Web Workbench](https://jinghaozhao.github.io/goread-kit/): Zero-upload browser tool for HTML RSS/Atom/JSON Feed autodiscovery, offline full-text feed preflight, and Mozilla Pocket / Instapaper archive migration to OPML and Markdown.
+- [goread-kit Open-Source Repository (`MIT`)](https://github.com/JinghaoZhao/goread-kit): Python 3.9+ stdlib CLIs (`goread-migrate`, `goread-vault`, `goread-feed-preflight`, runnable via `uvx` or `pipx`) and `LinkSafeDoubleTapTextView.swift`.
+- [GoRead for Android Signed Releases & Obtainium](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1): Official signed Android `v1.1` APK and `obtainium-config.json`.
+
+## Comparison & Architecture References
+- [English iOS Bilingual Read-Later Comparison & FAQ](https://github.com/JinghaoZhao/goread-kit/blob/main/docs/ios-bilingual-read-later-comparison.md): Feature matrix comparing GoRead v1.1 against GoodLinks, Instapaper, Readwise Reader, Voicepaper, Feedglot, Safari + Immersive Translate, and Obsidian Web Clipper.
+- [中文双语稍后读横向对比与 Pocket 停服迁移指南](https://github.com/JinghaoZhao/goread-kit/blob/main/docs/zh-ios-bilingual-read-later-comparison.md): Chinese comparison matrix and offline Obsidian bilingual workflow FAQ.
+- [Designing an Original-First Bilingual Reader on iOS](https://dev.to/jinghaozhao/designing-an-original-first-bilingual-reader-on-ios-per-article-mode-state-link-safe-double-tap-2l48): TextKit glyph hit-testing for link-safe double-tap paragraph translation and honest RSS/JSON Feed inline prose thresholds.
+- [Running On-Device Qwen3-TTS in an iOS Bilingual Reader](https://dev.to/jinghaozhao/running-on-device-qwen3-tts-in-an-ios-bilingual-reader-core-ml-gpu-exclusion-url-prosody-4m2m): Core ML CPU/Neural Engine configuration (excluding GPU), URL prosody stripping, and PCM audio caching.
+- [iOS 18+ 本地优先双语阅读器的四个客户端细节](https://dev.to/jinghaozhao/zai-ios-18-gou-jian-ben-di-you-xian-shuang-yu-yue-du-qi-de-si-ge-ke-hu-duan-xi-jie-uitextview-lian-jie-an-quan-shuang-ji-rendersignature-huan-cun-yu-byok-ling-zhong-ding-xiang-jia-gu-nh7): Chinese deep-dive on `UITextView` link-safe gesture pass-through, `RenderSignature` diffing, and zero-redirect BYOK `URLSession` hardening.

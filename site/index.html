@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>goread-kit: Local Feed Preflight, Pocket Migrator &amp; Bilingual Reader Guide</title>
+  <meta name="description" content="Zero-upload browser workbench and zero-dependency CLI toolkit for RSS/Atom/JSON Feed autodiscovery, offline full-text preflight, Mozilla Pocket or Instapaper migration, and iOS/Android bilingual read-later comparison.">
+  <link rel="canonical" href="https://jinghaozhao.github.io/goread-kit/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "GoRead: Bilingual Read Later",
+        "operatingSystem": "iOS 18.0+, iPadOS 18.0+, Android 8.0+ (GitHub Releases signed APK)",
+        "applicationCategory": "UtilitiesApplication",
+        "softwareVersion": "1.1",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "downloadUrl": "https://apps.apple.com/app/id6845899205",
+        "url": "https://goread.madvincent.app/#preview",
+        "description": "Original-first bilingual read-it-later, RSS/JSON Feed, and commute-audio reader. Opens saved articles in clean original prose, toggles paragraph translation on double-tap, supports offline Apple On-Device Translation on iOS 18.0+ once language packs are downloaded, and exports clean Markdown highlights for Obsidian."
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "goread-kit",
+        "codeRepository": "https://github.com/JinghaoZhao/goread-kit",
+        "programmingLanguage": ["Python", "Swift"],
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://jinghaozhao.github.io/goread-kit/",
+        "description": "Zero-dependency local CLI and in-browser utility for HTML RSS/Atom/JSON Feed autodiscovery, offline feed preflight, Pocket/Instapaper archive migration to OPML and Markdown, and Obsidian bilingual highlight conversion to Anki TSV."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How can I read foreign long-form articles offline with bilingual translation after Pocket shut down?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Export your unread bookmarks from Pocket, Instapaper, or Readwise as HTML or CSV and convert a small batch of unread URLs into a portable Markdown queue or OPML file using goread-kit. On iOS or iPadOS 18.0+, GoRead saves full article text online and translates paragraphs offline in Airplane Mode via Apple On-Device Translation after you pre-download both language packs in system settings."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I find a blog's hidden RSS, Atom, or JSON Feed URL and check if it includes full article text?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Drop a saved blog HTML page or feed file into the goread-kit local workbench (or run uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-feed-preflight). It scans HTML alternate link tags, filters out WordPress oEmbed/wp-json noise, exports standard OPML 2.0, and checks whether feed entries include at least 200 characters of inline prose."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where is GoRead available on iOS and Android?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GoRead v1.1 for iOS and iPadOS 18.0+ is free on the App Store (id6845899205) in US, UK, CA, AU, SG, JP, TW, HK, NO, DE, FR, KR, and international regions, and is not available on the Mainland China (cn) App Store. For Android 8.0+, the official 4096-bit RSA signed v1.1 APK and Obtainium feed are published on GitHub Releases at JinghaoZhao/goread-android-releases (Google Play listing is not yet live)."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #F5F8F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #EBF1EE;
+      --ink: #101D19;
+      --muted: #465A54;
+      --border: #CFDCD7;
+      --accent: #0E6851;
+      --accent-hover: #094F3D;
+      --accent-soft: #E1F0EB;
+      --warn-ink: #7A4100;
+      --warn-bg: #FDF3E4;
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --text-heading: 1.375rem;
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(245, 248, 246, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .intro-header {
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.6rem;
+      font-size: clamp(1.85rem, 3.1vw, 2.45rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      color: var(--ink);
+      max-width: 28ch;
+    }
+
+    .intro-copy {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--muted);
+      max-width: 65ch;
+    }
+
+    .workbench {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 3.25rem;
+    }
+
+    .workbench-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1.25rem;
+      background-color: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .segmented button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+                  color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .segmented button[aria-selected="true"] {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .sample-control {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    select, input[type="url"], input[type="number"], textarea {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--ink);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.45rem 0.65rem;
+      transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      border-top: 0;
+    }
+
+    .pane {
+      padding: 1.25rem;
+    }
+
+    .pane-input {
+      border-right: 1px solid var(--border);
+    }
+
+    .pane-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .pane-title {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .file-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .file-label input {
+      display: none;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .field-row label {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .field-row input[type="url"] {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    textarea.code-input {
+      width: 100%;
+      min-height: 250px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.5;
+      padding: 0.75rem;
+      background-color: var(--bg);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: 0;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 0.6rem 1.05rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .privacy-note {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      padding-bottom: 0.95rem;
+      margin-bottom: 0.95rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .metric-label {
+      display: block;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: var(--text-heading);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .result-list {
+      margin: 0 0 1rem;
+      padding: 0;
+      list-style: none;
+      max-height: 250px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--bg);
+    }
+
+    .result-list li {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      font-size: var(--text-sm);
+    }
+
+    .result-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .mono-url {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 0.15rem;
+    }
+
+    .status-note {
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+      font-size: var(--text-sm);
+      margin-bottom: 0.9rem;
+    }
+
+    .export-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .text-action {
+      appearance: none;
+      border: 0;
+      background: none;
+      padding: 0;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .text-action:disabled {
+      color: var(--muted);
+      text-decoration: none;
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    section.content-section {
+      margin-bottom: 3.25rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--text-heading);
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-desc {
+      margin: 0.35rem 0 0;
+      font-size: var(--text-body);
+      color: var(--muted);
+      max-width: 65ch;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 740px;
+      font-size: var(--text-sm);
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.8rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: var(--surface-subtle);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td.highlight-col, th.highlight-col {
+      background-color: rgba(14, 104, 81, 0.05);
+    }
+
+    .cli-block {
+      background-color: var(--ink);
+      color: #ECF4F1;
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.65;
+      margin: 0.85rem 0 1rem;
+    }
+
+    .faq-list {
+      border-top: 1px solid var(--border);
+    }
+
+    details.faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 0.95rem 0;
+    }
+
+    details.faq-item summary {
+      font-size: var(--text-body);
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    details.faq-item p {
+      margin: 0.6rem 0 0;
+      font-size: var(--text-body);
+      color: var(--muted);
+      max-width: 65ch;
+    }
+
+    .reader-cta-band {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .reader-cta-copy {
+      max-width: 62ch;
+    }
+
+    .reader-cta-copy p {
+      margin: 0.45rem 0 0;
+      font-size: var(--text-body);
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem 1.25rem 2.5rem;
+      max-width: 1120px;
+      margin: 0 auto;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 860px) {
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+      .pane-input {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">goread-kit</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#workbench">Local workbench</a>
+        <a href="#comparison">Reader comparison</a>
+        <a href="#cli">CLI via uvx</a>
+        <a href="#faq">Buyer FAQ</a>
+        <a href="https://github.com/JinghaoZhao/goread-kit">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="intro-header">
+      <h1>Discover hidden RSS feeds, audit offline full text, and migrate read-later archives locally</h1>
+      <p class="intro-copy">
+        Everything below runs inside your browser tab with zero file uploads and zero tracking. Built as the open-source companion to <a href="https://goread.madvincent.app/#preview">GoRead v1.1</a> for iPhone, iPad, Android, and Obsidian workflows.
+      </p>
+    </div>
+
+    <section id="workbench" class="workbench" aria-label="Local feed and archive workbench">
+      <div class="workbench-bar">
+        <div class="segmented" role="tablist" aria-label="Workbench tool mode">
+          <button type="button" role="tab" id="tab-feed" aria-selected="true" aria-controls="workbench-panel">
+            Feed discovery &amp; offline preflight
+          </button>
+          <button type="button" role="tab" id="tab-migrate" aria-selected="false" aria-controls="workbench-panel">
+            Pocket &amp; Instapaper migrator
+          </button>
+        </div>
+
+        <div class="sample-control">
+          <label for="sample-select">Try sample input</label>
+          <select id="sample-select">
+            <option value="blog_html">Saved blog HTML (hidden RSS + JSON Feed)</option>
+            <option value="rss_mixed">RSS 2.0 feed (full text vs teaser items)</option>
+            <option value="pocket_html">Mozilla Pocket HTML export (unread batch)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="workbench-panel" class="workbench-grid" role="tabpanel" aria-labelledby="tab-feed">
+        <div class="pane pane-input">
+          <div class="pane-header">
+            <h2 class="pane-title" id="input-heading">Saved HTML page, RSS/Atom XML, or JSON Feed</h2>
+            <label class="file-label">
+              Choose local file
+              <input type="file" id="file-picker" accept=".html,.htm,.xml,.rss,.atom,.json,.opml,.csv,.txt">
+            </label>
+          </div>
+
+          <div class="field-row" id="feed-options-row">
+            <label for="base-url-input">Blog base URL (for relative feed paths)</label>
+            <input type="url" id="base-url-input" value="https://dynomight.net/feed-readers/" placeholder="https://example.com">
+          </div>
+
+          <div class="field-row" id="migrate-options-row" hidden>
+            <label for="batch-limit-select">Unread batch cap</label>
+            <select id="batch-limit-select">
+              <option value="5">5 unread articles</option>
+              <option value="10" selected>10 unread articles</option>
+              <option value="25">25 unread articles</option>
+              <option value="50">50 unread articles</option>
+            </select>
+          </div>
+
+          <textarea id="raw-input" class="code-input" spellcheck="false" aria-label="Local file content"></textarea>
+
+          <div class="action-row">
+            <p class="privacy-note">Processed locally via browser DOMParser. Zero network requests.</p>
+          </div>
+        </div>
+
+        <div class="pane pane-output">
+          <div class="pane-header">
+            <h2 class="pane-title" id="output-heading">Diagnostic &amp; export ready</h2>
+          </div>
+
+          <div class="summary-strip">
+            <div>
+              <span class="metric-label" id="m1-label">Detected format</span>
+              <span class="metric-val" id="m1-val">HTML</span>
+            </div>
+            <div>
+              <span class="metric-label" id="m2-label">Discovered feeds</span>
+              <span class="metric-val" id="m2-val">2</span>
+            </div>
+            <div>
+              <span class="metric-label" id="m3-label">Noise filtered</span>
+              <span class="metric-val" id="m3-val">1</span>
+            </div>
+          </div>
+
+          <div id="boundary-banner" class="status-note"></div>
+
+          <ul id="result-items" class="result-list" aria-live="polite"></ul>
+
+          <div class="export-links">
+            <button type="button" id="primary-download-btn" class="primary-btn">
+              Download discovered-feeds.opml
+            </button>
+            <button type="button" id="secondary-download-btn" class="text-action" hidden>
+              Download inferred-feeds.opml
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparison" class="content-section">
+      <div class="section-head">
+        <div>
+          <h2 id="comp-title">How GoRead v1.1 compares for offline bilingual long-form reading</h2>
+          <p class="section-desc" id="comp-desc">
+            Objective feature boundaries across read-it-later, browser translation extensions, and Obsidian clippers.
+          </p>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Comparison table language">
+          <button type="button" role="tab" id="lang-en" aria-selected="true">English</button>
+          <button type="button" role="tab" id="lang-zh" aria-selected="false">中文对比</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="table-en">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th class="highlight-col">GoRead v1.1</th>
+              <th>GoodLinks / Instapaper</th>
+              <th>Readwise Reader</th>
+              <th>Safari + Immersive Translate</th>
+              <th>Obsidian Web Clipper</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Default reading posture</td>
+              <td class="highlight-col">Original prose first; double-tap any paragraph text to toggle inline translation (mode remembered per article)</td>
+              <td>Monolingual clean prose; no inline paragraph bilingual toggle</td>
+              <td>Monolingual reader; translation relies on prompt actions rather than tap-per-paragraph</td>
+              <td>Injects bilingual blocks inside live browser DOM with page chrome</td>
+              <td>Saves raw clip into vault; not a dedicated mobile reader</td>
+            </tr>
+            <tr>
+              <td>Airplane Mode offline translation</td>
+              <td class="highlight-col">Free Apple On-Device Translation on iOS/iPadOS 18.0+ once article is saved online and language packs are downloaded</td>
+              <td>Offline article text, no built-in offline paragraph translator</td>
+              <td>Offline cache, cloud LLM features require connectivity</td>
+              <td>Requires live page or cloud translation APIs for most engines</td>
+              <td>Local Markdown storage only; no offline translation engine</td>
+            </tr>
+            <tr>
+              <td>Bilingual commute audio (TTS)</td>
+              <td class="highlight-col">Skips code, tables, and raw URLs; alternates original and translated paragraphs when distinct translation exists</td>
+              <td>System monolingual speech only</td>
+              <td>Monolingual cloud TTS</td>
+              <td>No offline alternating bilingual audio queue</td>
+              <td>None built in</td>
+            </tr>
+            <tr>
+              <td>Direct Obsidian Markdown export</td>
+              <td class="highlight-col">Exports clean YAML + prose + bilingual highlights directly to local .md files with no cloud sync intermediary</td>
+              <td>Custom export actions (monolingual)</td>
+              <td>Cloud sync plugin required (paid subscription)</td>
+              <td>Manual copy-paste</td>
+              <td>Native vault clip (monolingual source)</td>
+            </tr>
+            <tr>
+              <td>Account, pricing &amp; platforms</td>
+              <td class="highlight-col">No account; free core. iOS/iPadOS 18.0+ on App Store (excl. Mainland China cn); Android 8.0+ signed APK &amp; Obtainium on GitHub Releases (Google Play pending)</td>
+              <td>GoodLinks one-time paid; Instapaper freemium with account</td>
+              <td>Account required; monthly subscription after trial</td>
+              <td>Freemium browser extension subscription for pro models</td>
+              <td>Free open-source browser extension</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap" id="table-zh" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>核心选型维度</th>
+              <th class="highlight-col">GoRead v1.1</th>
+              <th>GoodLinks / Instapaper</th>
+              <th>Readwise Reader</th>
+              <th>Safari + 沉浸式翻译</th>
+              <th>Obsidian Web Clipper</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>默认阅读姿态</td>
+              <td class="highlight-col">默认纯净英文原文，卡住时双击单段文字在段下展开译文（按篇独立记忆阅读模式；1.1 长按段落可预览宣纸摘录卡）</td>
+              <td>纯单语排版，无内置逐段双击双语对照</td>
+              <td>单语阅读为主，需调用 Ghostreader 指令翻译而非双击单段</td>
+              <td>在浏览器原网页插入双语块，保留网页杂讯</td>
+              <td>直接剪藏进笔记库，非移动端精读器</td>
+            </tr>
+            <tr>
+              <td>飞行模式离线翻译</td>
+              <td class="highlight-col">联网保存全文并在系统提前下好双语语言包后，iOS/iPadOS 18.0+ 可用 Apple 端侧翻译离线逐段对照</td>
+              <td>支持离线看原文，无内置离线段落翻译</td>
+              <td>支持离线缓存原文，AI 翻译依赖联网</td>
+              <td>依赖实时网页与联网翻译接口</td>
+              <td>仅本地保存 Markdown，无离线翻译</td>
+            </tr>
+            <tr>
+              <td>通勤双语交替听读</td>
+              <td class="highlight-col">自动跳过代码块、表格与裸网址；存在不同译文时按「一段原文 + 一段译文」交替朗读（支持可选 Qwen3-TTS 端侧语音或系统语音）</td>
+              <td>仅系统单语朗读</td>
+              <td>单语云端朗读</td>
+              <td>无离线双语交替音频队列</td>
+              <td>无内置听读</td>
+            </tr>
+            <tr>
+              <td>直导 Obsidian 笔记</td>
+              <td class="highlight-col">免云端中转插件，直接导出含元数据、正文与双语高亮批注的本地 .md 文件（配合本页工具可转 Anki 记忆卡）</td>
+              <td>仅单语导出</td>
+              <td>依赖付费云端账户与同步插件</td>
+              <td>需手动复制粘贴</td>
+              <td>原生写入库（单语原文）</td>
+            </tr>
+            <tr>
+              <td>账号、费用与上架边界</td>
+              <td class="highlight-col">免注册，核心免费。iOS/iPadOS 18.0+ 已在美/英/加/澳/新/日/台/港等区 App Store 上架（中国大陆 cn 区未上架）；Android 8.0+ 官方签名 APK 与 Obtainium 源已发 GitHub Releases（Google Play 尚未上架）</td>
+              <td>GoodLinks 买断制；Instapaper 需注册账号</td>
+              <td>强制账号与按月订阅</td>
+              <td>基础免费，高阶模型按月订阅</td>
+              <td>免费开源浏览器扩展</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cli" class="content-section">
+      <h2>Run the Python 3 standard-library CLIs with uvx or pipx</h2>
+      <p class="section-desc">
+        For batch processing thousands of saved articles or converting Obsidian bilingual highlights into 4-column Anki TSV flashcards on macOS and Linux, run <code>goread-kit</code> (`v0.1.2`, zero third-party packages) directly from terminal.
+      </p>
+      <pre class="cli-block"><code># 1. Discover hidden RSS/Atom/JSON Feeds from a saved blog HTML page and emit OPML 2.0
+uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-feed-preflight blog.html --source-url https://dynomight.net --opml-out feeds.opml
+
+# 2. Migrate top 15 unread Pocket / Instapaper items into a portable Markdown queue + OPML
+uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-migrate --input ~/Downloads/ril_export.html --limit 15 --markdown-out unread.md --opml-out inferred.opml
+
+# 3. Convert GoRead bilingual Markdown highlights in Obsidian into Anki flashcards
+uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-vault --vault ~/Obsidian/MyVault/GoRead --candidate-bilingual --anki-tsv &gt; cards.tsv</code></pre>
+      <p class="section-desc">
+        Engineering write-ups on Dev.to:
+        <a href="https://dev.to/jinghaozhao/designing-an-original-first-bilingual-reader-on-ios-per-article-mode-state-link-safe-double-tap-2l48">Link-safe TextKit double-tap &amp; per-article state</a> ·
+        <a href="https://dev.to/jinghaozhao/running-on-device-qwen3-tts-in-an-ios-bilingual-reader-core-ml-gpu-exclusion-url-prosody-4m2m">On-device Qwen3-TTS &amp; Core ML GPU exclusion</a> ·
+        <a href="https://dev.to/jinghaozhao/zai-ios-18-gou-jian-ben-di-you-xian-shuang-yu-yue-du-qi-de-si-ge-ke-hu-duan-xi-jie-uitextview-lian-jie-an-quan-shuang-ji-rendersignature-huan-cun-yu-byok-ling-zhong-ding-xiang-jia-gu-nh7">iOS 18+ 双语阅读器手势与零重定向 BYOK 安全细节</a>.
+      </p>
+    </section>
+
+    <section id="faq" class="content-section">
+      <h2>Honest boundaries &amp; frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>What is required before Airplane Mode translation works on iPhone or iPad?</summary>
+          <p>
+            Three steps are required before going offline: save the full article while online, choose Apple Translation as your engine in GoRead, and pre-download both source and target language packs in iOS system Translate settings. Optional custom OpenAI-compatible or local Ollama endpoints transmit paragraph text to your configured server and store API keys only in the iOS Keychain.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>What does the browser preview at goread.madvincent.app/#preview demonstrate?</summary>
+          <p>
+            The interactive web demo lets you switch between Original, Bilingual, and Translation modes from the top bar and click paragraphs to preview Xuan-paper quote cards without installing anything. Native link-safe double-tap paragraph translation, long-press preview cards, and offline Apple Translation run inside the native app.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I install GoRead on iOS, iPadOS, or Android today?</summary>
+          <p>
+            On iOS and iPadOS 18.0+, download GoRead v1.1 free from the <a href="https://apps.apple.com/app/id6845899205">App Store (id6845899205)</a> in US, UK, CA, AU, SG, JP, TW, HK, NO, DE, FR, KR, and international storefronts (not available on the Mainland China cn storefront). On Android 8.0+, download the official 4096-bit RSA signed v1.1 APK or import the Obtainium config from <a href="https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1">JinghaoZhao/goread-android-releases</a> (the Google Play listing is not yet live).
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <section class="reader-cta-band" aria-label="Try GoRead">
+      <div class="reader-cta-copy">
+        <h2>Try GoRead on your next long English or Substack essay</h2>
+        <p>
+          Test switching modes and making quote cards in the browser demo, or install v1.1 on <a href="https://apps.apple.com/app/id6845899205">App Store (iOS/iPadOS 18.0+)</a> and <a href="https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1">GitHub Releases / Obtainium (Android 8.0+)</a>.
+        </p>
+      </div>
+      <a class="primary-btn" href="https://goread.madvincent.app/#preview">Open interactive browser demo</a>
+    </section>
+  </main>
+
+  <footer>
+    <span>MIT Licensed · Built by <a href="https://github.com/JinghaoZhao">Jinghao Zhao</a> (<a href="https://x.com/madvincent4">@madvincent4</a>) · Companion project: <a href="https://github.com/JinghaoZhao/podlocal">PodLocal</a></span>
+    <span><a href="llms.txt">llms.txt</a> · <a href="https://github.com/JinghaoZhao/goread-kit/releases/tag/v0.1.2">Release v0.1.2</a> · <a href="https://github.com/JinghaoZhao/goread-kit">Source on GitHub</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      const SAMPLES = {
+        blog_html: {
+          mode: 'feed',
+          baseUrl: 'https://dynomight.net/feed-readers/',
+          content: [
+            '<!doctype html>',
+            '<html>',
+            '<head>',
+            '  <title>Dynomight &amp; Friends</title>',
+            '  <link rel="alternate" type="application/rss+xml" title="Main RSS Feed" href="/feed.xml">',
+            '  <link rel="alternate" type="application/feed+json" title="JSON Feed" href="https://dynomight.net/feed.json">',
+            '  <link rel="alternate" type="application/json" title="WP REST Noise" href="https://dynomight.net/wp-json/wp/v2/posts/42">',
+            '</head>',
+            '<body><article><h1>Why people do not use RSS readers</h1></article></body>',
+            '</html>'
+          ].join('\n')
+        },
+        rss_mixed: {
+          mode: 'feed',
+          baseUrl: 'https://example.org/',
+          content: [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<rss version="2.0"><channel>',
+            '  <title>Systems &amp; compilers notebook</title>',
+            '  <item>',
+            '    <title>Full-text essay: why local SQLite beats mandatory cloud accounts</title>',
+            '    <link>https://example.org/posts/local-sqlite</link>',
+            '    <description><![CDATA[<p>When a read-later tool forces an account before you can save a single essay, half of prospective readers bounce immediately. Keeping the primary database local on the device lets articles open instantaneously on flights while avoiding recurring server costs that force steep monthly subscriptions.</p>]]></description>',
+            '  </item>',
+            '  <item>',
+            '    <title>Teaser post: notes on Core ML quantization</title>',
+            '    <link>https://example.org/posts/coreml-notes</link>',
+            '    <description><![CDATA[<p>Short teaser summary. Click through to read the full 3,200-word benchmark on the website.</p>]]></description>',
+            '  </item>',
+            '</channel></rss>'
+          ].join('\n')
+        },
+        pocket_html: {
+          mode: 'migrate',
+          baseUrl: '',
+          content: [
+            '<!DOCTYPE html><html><head><title>Pocket Export</title></head><body>',
+            '<h1>Unread</h1><ul>',
+            '  <li><a href="https://dynomight.net/feed-readers/?utm_source=hn&amp;fbclid=abc123" time_added="1766890000">Why people do not use RSS readers</a></li>',
+            '  <li><a href="https://simonwillison.net/2026/Dec/20/local-llms/?utm_medium=rss" time_added="1766800000">Running local models for reading workflows</a></li>',
+            '  <li><a href="https://stratechery.substack.com/p/ai-aggregation-economics?gclid=xyz987" time_added="1766700000">AI aggregation and subscription economics</a></li>',
+            '  <li><a href="instapaper-private://local-note/991" time_added="1766600000">Private non-web note</a></li>',
+            '</ul>',
+            '<h1>Read Archive</h1><ul>',
+            '  <li><a href="https://example.com/already-finished-2024" time_added="1710000000">Already archived article</a></li>',
+            '</ul></body></html>'
+          ].join('\n')
+        }
+      };
+
+      const TRACKING_PARAMS = new Set([
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
+        'fbclid', 'gclid', 'msclkid', 'mc_cid', 'mc_eid', 'igshid', 'mkt_tok', '_hsenc', '_hsmi', 'ref_src'
+      ]);
+
+      let activeMode = 'feed';
+      let primaryExport = null;
+      let secondaryExport = null;
+
+      const tabFeed = document.getElementById('tab-feed');
+      const tabMigrate = document.getElementById('tab-migrate');
+      const sampleSelect = document.getElementById('sample-select');
+      const filePicker = document.getElementById('file-picker');
+      const baseUrlInput = document.getElementById('base-url-input');
+      const batchLimitSelect = document.getElementById('batch-limit-select');
+      const feedOptionsRow = document.getElementById('feed-options-row');
+      const migrateOptionsRow = document.getElementById('migrate-options-row');
+      const rawInput = document.getElementById('raw-input');
+      const inputHeading = document.getElementById('input-heading');
+      const outputHeading = document.getElementById('output-heading');
+      const m1Label = document.getElementById('m1-label');
+      const m1Val = document.getElementById('m1-val');
+      const m2Label = document.getElementById('m2-label');
+      const m2Val = document.getElementById('m2-val');
+      const m3Label = document.getElementById('m3-label');
+      const m3Val = document.getElementById('m3-val');
+      const boundaryBanner = document.getElementById('boundary-banner');
+      const resultItems = document.getElementById('result-items');
+      const primaryBtn = document.getElementById('primary-download-btn');
+      const secondaryBtn = document.getElementById('secondary-download-btn');
+
+      function xmlEscape(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function stripCodeAndMeasureProse(htmlSnippet) {
+        const doc = new DOMParser().parseFromString('<body>' + (htmlSnippet || '') + '</body>', 'text/html');
+        doc.querySelectorAll('pre, table, code, script, style').forEach(function (el) { el.remove(); });
+        const text = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+        return text.length;
+      }
+
+      function cleanTrackingUrl(raw) {
+        try {
+          const u = new URL(raw.trim());
+          if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+          Array.from(u.searchParams.keys()).forEach(function (k) {
+            if (TRACKING_PARAMS.has(k.toLowerCase()) || k.toLowerCase().startsWith('utm_')) {
+              u.searchParams.delete(k);
+            }
+          });
+          u.hash = '';
+          return u.toString();
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function buildOpml(title, feeds) {
+        const lines = [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<opml version="2.0">',
+          '  <head><title>' + xmlEscape(title) + '</title></head>',
+          '  <body>'
+        ];
+        feeds.forEach(function (f) {
+          const t = xmlEscape(f.title || f.url);
+          lines.push('    <outline type="rss" text="' + t + '" title="' + t + '" xmlUrl="' + xmlEscape(f.url) + '"/>');
+        });
+        lines.push('  </body>', '</opml>');
+        return lines.join('\n') + '\n';
+      }
+
+      function triggerDownload(filename, text, mime) {
+        const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+      }
+
+      function setMode(mode) {
+        activeMode = mode;
+        const isFeed = mode === 'feed';
+        tabFeed.setAttribute('aria-selected', isFeed ? 'true' : 'false');
+        tabMigrate.setAttribute('aria-selected', isFeed ? 'false' : 'true');
+        feedOptionsRow.hidden = !isFeed;
+        migrateOptionsRow.hidden = isFeed;
+        inputHeading.textContent = isFeed
+          ? 'Saved HTML page, RSS/Atom XML, or JSON Feed'
+          : 'Mozilla Pocket HTML/CSV, Instapaper CSV, or Readwise CSV';
+        analyzeCurrent();
+      }
+
+      function renderEmpty(msg) {
+        resultItems.innerHTML = '';
+        const li = document.createElement('li');
+        li.textContent = msg;
+        resultItems.appendChild(li);
+        primaryExport = null;
+        secondaryExport = null;
+        primaryBtn.disabled = true;
+        secondaryBtn.hidden = true;
+      }
+
+      function analyzeFeedInput(text) {
+        const trimmed = text.trim();
+        if (!trimmed) {
+          m1Val.textContent = 'Empty';
+          m2Val.textContent = '0';
+          m3Val.textContent = '0';
+          boundaryBanner.textContent = 'Paste or choose a local HTML page, RSS/Atom XML, OPML, or JSON Feed 1.1 file.';
+          renderEmpty('No content loaded yet.');
+          return;
+        }
+
+        if (trimmed.startsWith('{')) {
+          try {
+            const jf = JSON.parse(trimmed);
+            if (jf && Array.isArray(jf.items)) {
+              const resolvable = jf.items.filter(function (it) {
+                return cleanTrackingUrl(it.url || it.external_url || '') !== null;
+              }).slice(0, 15);
+              let inlineFull = 0;
+              resultItems.innerHTML = '';
+              resolvable.forEach(function (it) {
+                const chars = it.content_html ? stripCodeAndMeasureProse(it.content_html) : 0;
+                const isFull = chars >= 200;
+                if (isFull) inlineFull += 1;
+                const li = document.createElement('li');
+                li.textContent = (isFull ? '[Inline >= 200 chars] ' : '[Needs web fetch] ') + (it.title || 'Untitled item') + ' (' + chars + ' prose chars)';
+                resultItems.appendChild(li);
+              });
+              m1Label.textContent = 'Detected format';
+              m1Val.textContent = 'JSON Feed';
+              m2Label.textContent = 'Inline full-text';
+              m2Val.textContent = inlineFull + ' / ' + resolvable.length;
+              m3Label.textContent = 'Needs web fetch';
+              m3Val.textContent = String(resolvable.length - inlineFull);
+              boundaryBanner.textContent = 'GoRead adopts JSON Feed inline prose only from content_html (>= 200 prose chars). Confirm import and test in Airplane Mode before travel.';
+              primaryExport = null;
+              primaryBtn.disabled = true;
+              primaryBtn.textContent = 'OPML export applies to HTML discovery';
+              secondaryBtn.hidden = true;
+              if (!resolvable.length) renderEmpty('No items with resolvable http(s) URLs found.');
+              return;
+            }
+          } catch (_) {}
+        }
+
+        if (/<!doctype\s+html|<html[\s>]|<head[\s>]/i.test(trimmed) && !/<rss[\s>]|<feed[\s>]|<opml[\s>]/i.test(trimmed)) {
+          const doc = new DOMParser().parseFromString(trimmed, 'text/html');
+          const pageTitle = (doc.querySelector('title') && doc.querySelector('title').textContent.trim()) || 'Discovered blog';
+          const baseTag = doc.querySelector('base[href]');
+          const effectiveBase = (baseTag && baseTag.getAttribute('href')) || baseUrlInput.value.trim();
+          const links = Array.from(doc.querySelectorAll('link[rel]'));
+          const discovered = [];
+          const seen = new Set();
+          let filteredNoise = 0;
+
+          links.forEach(function (lnk) {
+            const rels = (lnk.getAttribute('rel') || '').toLowerCase().split(/\s+/);
+            if (rels.indexOf('alternate') === -1) return;
+            const type = (lnk.getAttribute('type') || '').toLowerCase().split(';')[0].trim();
+            const href = (lnk.getAttribute('href') || '').trim();
+            if (!href) return;
+            const lowerHref = href.toLowerCase();
+            if (lowerHref.indexOf('/wp-json/') !== -1 || lowerHref.indexOf('oembed') !== -1) {
+              filteredNoise += 1;
+              return;
+            }
+            const isRss = type === 'application/rss+xml' || type === 'text/rss+xml';
+            const isAtom = type === 'application/atom+xml';
+            const isJsonFeed = type === 'application/feed+json' || (type === 'application/json' && /feed|json/i.test(lowerHref));
+            if (!isRss && !isAtom && !isJsonFeed) return;
+
+            let resolved = null;
+            try {
+              resolved = effectiveBase ? new URL(href, effectiveBase).toString() : new URL(href).toString();
+            } catch (_) {
+              resolved = null;
+            }
+            if (!resolved || (!resolved.startsWith('http://') && !resolved.startsWith('https://'))) return;
+            if (seen.has(resolved)) return;
+            seen.add(resolved);
+            discovered.push({
+              kind: isAtom ? 'Atom' : (isJsonFeed ? 'JSON Feed' : 'RSS 2.0'),
+              title: (lnk.getAttribute('title') || pageTitle).trim(),
+              url: resolved
+            });
+          });
+
+          m1Label.textContent = 'Detected format';
+          m1Val.textContent = 'HTML page';
+          m2Label.textContent = 'Discovered feeds';
+          m2Val.textContent = String(discovered.length);
+          m3Label.textContent = 'Noise filtered';
+          m3Val.textContent = String(filteredNoise);
+          boundaryBanner.textContent = 'Extracted from HTML <link rel="alternate"> tags locally. Import the OPML into GoRead v1.1 and verify full text in Airplane Mode.';
+
+          resultItems.innerHTML = '';
+          if (!discovered.length) {
+            renderEmpty('No RSS, Atom, or JSON Feed alternate links found. Try entering the blog base URL above if links are relative.');
+            primaryBtn.textContent = 'Download discovered-feeds.opml';
+            return;
+          }
+          discovered.forEach(function (d) {
+            const li = document.createElement('li');
+            const strong = document.createElement('strong');
+            strong.textContent = '[' + d.kind + '] ' + d.title;
+            const span = document.createElement('span');
+            span.className = 'mono-url';
+            span.textContent = d.url;
+            li.appendChild(strong);
+            li.appendChild(span);
+            resultItems.appendChild(li);
+          });
+          primaryExport = {
+            filename: 'discovered-feeds.opml',
+            content: buildOpml('goread-kit discovered feeds', discovered),
+            mime: 'text/x-opml;charset=utf-8'
+          };
+          primaryBtn.disabled = false;
+          primaryBtn.textContent = 'Download discovered-feeds.opml';
+          secondaryBtn.hidden = true;
+          return;
+        }
+
+        const xmlDoc = new DOMParser().parseFromString(trimmed, 'application/xml');
+        const opmlOutlines = Array.from(xmlDoc.querySelectorAll('outline[xmlUrl]'));
+        if (opmlOutlines.length > 0) {
+          m1Label.textContent = 'Detected format';
+          m1Val.textContent = 'OPML 2.0';
+          m2Label.textContent = 'Feed outlines';
+          m2Val.textContent = String(opmlOutlines.length);
+          m3Label.textContent = 'HTTP(S) valid';
+          const valid = [];
+          resultItems.innerHTML = '';
+          opmlOutlines.forEach(function (o) {
+            const u = cleanTrackingUrl(o.getAttribute('xmlUrl') || '');
+            if (!u) return;
+            const t = o.getAttribute('title') || o.getAttribute('text') || u;
+            valid.push({ title: t, url: u });
+            const li = document.createElement('li');
+            const strong = document.createElement('strong');
+            strong.textContent = t;
+            const span = document.createElement('span');
+            span.className = 'mono-url';
+            span.textContent = u;
+            li.appendChild(strong);
+            li.appendChild(span);
+            resultItems.appendChild(li);
+          });
+          m3Val.textContent = String(valid.length);
+          boundaryBanner.textContent = 'Cleaned tracking parameters from OPML feed URLs locally.';
+          primaryExport = {
+            filename: 'cleaned-subscriptions.opml',
+            content: buildOpml('goread-kit cleaned OPML', valid),
+            mime: 'text/x-opml;charset=utf-8'
+          };
+          primaryBtn.disabled = valid.length === 0;
+          primaryBtn.textContent = 'Download cleaned-subscriptions.opml';
+          secondaryBtn.hidden = true;
+          return;
+        }
+
+        const items = Array.from(xmlDoc.querySelectorAll('item, entry'));
+        if (items.length > 0) {
+          const isAtom = xmlDoc.documentElement && xmlDoc.documentElement.nodeName.toLowerCase().indexOf('feed') !== -1;
+          const resolvable = [];
+          items.forEach(function (el) {
+            let link = '';
+            if (isAtom) {
+              const alt = el.querySelector('link[rel="alternate"][href], link:not([rel])[href]');
+              link = alt ? alt.getAttribute('href') : '';
+            } else {
+              const lnk = el.querySelector('link');
+              link = lnk ? lnk.textContent : '';
+            }
+            if (cleanTrackingUrl(link || '')) resolvable.push(el);
+          });
+          const inspected = resolvable.slice(0, 15);
+          let inlineCount = 0;
+          resultItems.innerHTML = '';
+          inspected.forEach(function (el) {
+            const title = (el.querySelector('title') && el.querySelector('title').textContent.trim()) || 'Untitled entry';
+            const encoded = el.getElementsByTagNameNS('*', 'encoded')[0];
+            const atomContent = el.querySelector('content');
+            const desc = el.querySelector('description, summary');
+            const rawHtml = (encoded && encoded.textContent) || (atomContent && atomContent.textContent) || (desc && desc.textContent) || '';
+            const proseChars = stripCodeAndMeasureProse(rawHtml);
+            const full = proseChars >= 200;
+            if (full) inlineCount += 1;
+            const li = document.createElement('li');
+            li.textContent = (full ? '[Inline full prose: ' : '[Teaser / needs web fetch: ') + proseChars + ' chars] ' + title;
+            resultItems.appendChild(li);
+          });
+          m1Label.textContent = 'Detected format';
+          m1Val.textContent = isAtom ? 'Atom XML' : 'RSS 2.0';
+          m2Label.textContent = 'Inline >= 200 chars';
+          m2Val.textContent = inlineCount + ' / ' + inspected.length;
+          m3Label.textContent = 'Teaser items';
+          m3Val.textContent = String(inspected.length - inlineCount);
+          boundaryBanner.textContent = 'Inspects first 15 entries with resolvable http(s) links (excluding <code>, <pre>, <table>). Teaser feeds need full-web fetch while online before Airplane Mode.';
+          primaryExport = null;
+          primaryBtn.disabled = true;
+          primaryBtn.textContent = 'Preflight audit complete';
+          secondaryBtn.hidden = true;
+          return;
+        }
+
+        m1Val.textContent = 'Unrecognized';
+        m2Val.textContent = '0';
+        m3Val.textContent = '0';
+        boundaryBanner.textContent = 'Could not parse as HTML with alternate feed tags, RSS/Atom XML, OPML, or JSON Feed.';
+        renderEmpty('Check file format or switch to the Pocket & Instapaper migrator tab.');
+      }
+
+      function inferFeedFromArticleUrl(cleanUrl) {
+        try {
+          const u = new URL(cleanUrl);
+          if (u.hostname.endsWith('.substack.com')) {
+            return { title: u.hostname, url: u.origin + '/feed' };
+          }
+          if (u.hostname === 'medium.com' && u.pathname.split('/').filter(Boolean).length >= 1) {
+            const first = u.pathname.split('/').filter(Boolean)[0];
+            if (first.startsWith('@')) {
+              return { title: 'Medium ' + first, url: 'https://medium.com/feed/' + first };
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function analyzeMigrateInput(text) {
+        const trimmed = text.trim();
+        const cap = parseInt(batchLimitSelect.value, 10) || 10;
+        if (!trimmed) {
+          m1Val.textContent = '0';
+          m2Val.textContent = '0';
+          m3Val.textContent = '0';
+          boundaryBanner.textContent = 'Drop a local Pocket HTML/CSV, Instapaper CSV, or Readwise CSV export.';
+          renderEmpty('No bookmarks loaded.');
+          return;
+        }
+
+        const unread = [];
+        let skippedNonHttp = 0;
+        let skippedArchived = 0;
+
+        if (/<!doctype\s+html|<html[\s>]|<ul[\s>]|<a\s/i.test(trimmed)) {
+          const doc = new DOMParser().parseFromString(trimmed, 'text/html');
+          Array.from(doc.querySelectorAll('a[href]')).forEach(function (a) {
+            const rawHref = (a.getAttribute('href') || '').trim();
+            let inArchive = false;
+            let prev = a.closest('ul');
+            if (prev && prev.previousElementSibling && /archive|read/i.test(prev.previousElementSibling.textContent || '') && !/unread/i.test(prev.previousElementSibling.textContent || '')) {
+              inArchive = true;
+            }
+            if (inArchive) {
+              skippedArchived += 1;
+              return;
+            }
+            const clean = cleanTrackingUrl(rawHref);
+            if (!clean) {
+              skippedNonHttp += 1;
+              return;
+            }
+            const ts = parseInt(a.getAttribute('time_added') || '0', 10) || 0;
+            unread.push({ title: (a.textContent || clean).trim(), url: clean, ts: ts });
+          });
+        } else {
+          const lines = trimmed.split(/\r?\n/).filter(Boolean);
+          if (lines.length > 1) {
+            const headers = lines[0].split(',').map(function (h) { return h.trim().replace(/^"|"$/g, '').toLowerCase(); });
+            const urlIdx = headers.findIndex(function (h) { return h === 'url' || h === 'href'; });
+            const titleIdx = headers.findIndex(function (h) { return h === 'title'; });
+            const folderIdx = headers.findIndex(function (h) { return h === 'folder' || h === 'status' || h === 'state'; });
+            for (let i = 1; i < lines.length; i++) {
+              const cols = lines[i].split(',').map(function (c) { return c.trim().replace(/^"|"$/g, ''); });
+              const rawUrl = urlIdx >= 0 ? cols[urlIdx] : cols[0];
+              const folder = folderIdx >= 0 ? (cols[folderIdx] || '').toLowerCase() : '';
+              if (folder === 'archive' || folder === 'archived' || folder === 'read') {
+                skippedArchived += 1;
+                continue;
+              }
+              const clean = cleanTrackingUrl(rawUrl || '');
+              if (!clean) {
+                skippedNonHttp += 1;
+                continue;
+              }
+              const title = (titleIdx >= 0 && cols[titleIdx]) ? cols[titleIdx] : clean;
+              unread.push({ title: title, url: clean, ts: 0 });
+            }
+          }
+        }
+
+        const deduped = [];
+        const seen = new Set();
+        unread.sort(function (a, b) { return b.ts - a.ts; });
+        unread.forEach(function (item) {
+          if (seen.has(item.url)) return;
+          seen.add(item.url);
+          deduped.push(item);
+        });
+
+        const selected = deduped.slice(0, cap);
+        const inferredMap = new Map();
+        deduped.forEach(function (item) {
+          const inf = inferFeedFromArticleUrl(item.url);
+          if (inf && !inferredMap.has(inf.url)) inferredMap.set(inf.url, inf);
+        });
+        const inferredFeeds = Array.from(inferredMap.values());
+
+        m1Label.textContent = 'Selected unread';
+        m1Val.textContent = selected.length + ' / ' + deduped.length;
+        m2Label.textContent = 'Archived / non-HTTP skipped';
+        m2Val.textContent = String(skippedArchived + skippedNonHttp);
+        m3Label.textContent = 'Inferred RSS feeds';
+        m3Val.textContent = String(inferredFeeds.length);
+        boundaryBanner.textContent = 'Stripped utm_*, fbclid, and gclid parameters locally. URL migration does not transfer previous highlight notes or scroll position.';
+
+        resultItems.innerHTML = '';
+        if (!selected.length) {
+          renderEmpty('No unread http(s) bookmarks found in input.');
+          primaryBtn.textContent = 'Download unread-queue.md';
+          return;
+        }
+
+        selected.forEach(function (item) {
+          const li = document.createElement('li');
+          const strong = document.createElement('strong');
+          strong.textContent = item.title;
+          const span = document.createElement('span');
+          span.className = 'mono-url';
+          span.textContent = item.url;
+          li.appendChild(strong);
+          li.appendChild(span);
+          resultItems.appendChild(li);
+        });
+
+        const mdLines = [
+          '# Portable Unread Reading Queue',
+          '',
+          'Generated locally via goread-kit (' + selected.length + ' unread articles, tracking parameters stripped). Open in GoRead (iOS/Android) or Obsidian:',
+          ''
+        ];
+        selected.forEach(function (item, idx) {
+          mdLines.push((idx + 1) + '. [' + item.title.replace(/[\[\]]/g, '') + '](' + item.url + ')');
+        });
+        primaryExport = {
+          filename: 'unread-queue.md',
+          content: mdLines.join('\n') + '\n',
+          mime: 'text/markdown;charset=utf-8'
+        };
+        primaryBtn.disabled = false;
+        primaryBtn.textContent = 'Download unread-queue.md';
+
+        if (inferredFeeds.length > 0) {
+          secondaryExport = {
+            filename: 'inferred-feeds.opml',
+            content: buildOpml('goread-kit inferred feeds', inferredFeeds),
+            mime: 'text/x-opml;charset=utf-8'
+          };
+          secondaryBtn.hidden = false;
+          secondaryBtn.disabled = false;
+        } else {
+          secondaryExport = null;
+          secondaryBtn.hidden = true;
+        }
+      }
+
+      function analyzeCurrent() {
+        if (activeMode === 'feed') {
+          analyzeFeedInput(rawInput.value);
+        } else {
+          analyzeMigrateInput(rawInput.value);
+        }
+      }
+
+      function loadSample(key) {
+        const s = SAMPLES[key] || SAMPLES.blog_html;
+        if (s.baseUrl) baseUrlInput.value = s.baseUrl;
+        rawInput.value = s.content;
+        setMode(s.mode);
+      }
+
+      tabFeed.addEventListener('click', function () { setMode('feed'); });
+      tabMigrate.addEventListener('click', function () { setMode('migrate'); });
+      sampleSelect.addEventListener('change', function () { loadSample(sampleSelect.value); });
+      baseUrlInput.addEventListener('input', analyzeCurrent);
+      batchLimitSelect.addEventListener('change', analyzeCurrent);
+      rawInput.addEventListener('input', analyzeCurrent);
+
+      filePicker.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          rawInput.value = String(reader.result || '');
+          if (/\.csv$/i.test(file.name)) {
+            setMode('migrate');
+          } else {
+            analyzeCurrent();
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      primaryBtn.addEventListener('click', function () {
+        if (primaryExport) {
+          triggerDownload(primaryExport.filename, primaryExport.content, primaryExport.mime);
+        }
+      });
+
+      secondaryBtn.addEventListener('click', function () {
+        if (secondaryExport) {
+          triggerDownload(secondaryExport.filename, secondaryExport.content, secondaryExport.mime);
+        }
+      });
+
+      const langEn = document.getElementById('lang-en');
+      const langZh = document.getElementById('lang-zh');
+      const tableEn = document.getElementById('table-en');
+      const tableZh = document.getElementById('table-zh');
+      const compTitle = document.getElementById('comp-title');
+      const compDesc = document.getElementById('comp-desc');
+
+      langEn.addEventListener('click', function () {
+        langEn.setAttribute('aria-selected', 'true');
+        langZh.setAttribute('aria-selected', 'false');
+        tableEn.hidden = false;
+        tableZh.hidden = true;
+        compTitle.textContent = 'How GoRead v1.1 compares for offline bilingual long-form reading';
+        compDesc.textContent = 'Objective feature boundaries across read-it-later, browser translation extensions, and Obsidian clippers.';
+      });
+
+      langZh.addEventListener('click', function () {
+        langEn.setAttribute('aria-selected', 'false');
+        langZh.setAttribute('aria-selected', 'true');
+        tableEn.hidden = true;
+        tableZh.hidden = false;
+        compTitle.textContent = 'GoRead v1.1 与主流稍后读、网页翻译插件及 Obsidian 剪藏横向对比';
+        compDesc.textContent = '客观呈现原文优先分段双语、飞行模式离线翻译前置条件、通勤双语听读与跨平台在架边界。';
+      });
+
+      loadSample('blog_html');
+    })();
+  </script>
+</body>
+</html>
