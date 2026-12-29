@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listen to Foreign Articles in Two Languages on iPhone: Bilingual Commute Audio, Offline Apple Translation &amp; Speechify Alternatives Compared</title>
+  <meta name="description" content="Objective iOS comparison of GoRead v1.1, ElevenReader, Speechify, Voice Dream Reader, LingQ, Voicepaper, and Safari Speak Screen for listening to foreign web and Substack articles in alternating original and translated paragraphs.">
+  <link rel="canonical" href="https://zhaojinghao.com/goread-kit/bilingual-article-audio-commute-ios.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Listen to Foreign Articles in Two Languages on iPhone: Bilingual Commute Audio, Offline Apple Translation & Speechify Alternatives Compared",
+        "datePublished": "2026-12-28",
+        "dateModified": "2026-12-28",
+        "author": {
+          "@type": "Person",
+          "name": "Jinghao Zhao",
+          "url": "https://github.com/JinghaoZhao"
+        },
+        "url": "https://zhaojinghao.com/goread-kit/bilingual-article-audio-commute-ios.html",
+        "description": "Architectural and study-workflow comparison of GoRead v1.1, ElevenReader, Speechify, Voice Dream Reader, LingQ, Voicepaper, and iOS Safari Speak Screen for alternating bilingual article audio, offline paragraph translation, and Obsidian/Anki export."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Which iOS app can read a saved foreign web or Substack article aloud in the original language and then its translation?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GoRead v1.1 (iOS and iPadOS 18.0+) extracts clean prose from web articles, Substack posts, and RSS/JSON Feeds, skips code blocks, tables, uncaptioned images, and raw URLs, and speaks each passage in the original language followed by its translation when a distinct translation is available. It supports optional pre-downloaded on-device Qwen3-TTS Core ML neural voices with automatic fallback to iOS system voices."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do ElevenReader, Speechify, Voice Dream Reader, LingQ, and GoRead differ for listening to foreign articles on a commute?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ElevenReader and Speechify deliver expressive cloud-streamed monolingual narration under account or subscription models, Voice Dream Reader focuses on offline monolingual document/EPUB playback, and LingQ provides a full SRS vocabulary classroom. GoRead v1.1 is built specifically for original-first bilingual essay reading and commute listening: double-tap any paragraph to toggle inline Apple On-Device Translation, listen to original and translated passages back to back when available, and export bilingual highlights directly to Obsidian or 4-column Anki TSV flashcards."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What needs to be prepared online before listening to bilingual articles offline in Airplane Mode on iPhone or iPad?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Before going offline, open the saved article while online to confirm full text is cached, select Apple Translation and pre-download both language packs in iOS Translate settings, translate or open Bilingual mode so distinct paragraph translations are ready, and play a short audio sample (downloading the optional on-device neural voice model beforehand if you prefer it over built-in iOS system voices)."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #F5F8F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #EBF1EE;
+      --ink: #101D19;
+      --muted: #465A54;
+      --border: #CFDCD7;
+      --accent: #0E6851;
+      --accent-hover: #094F3D;
+      --warn-ink: #7A4100;
+      --warn-bg: #FDF3E4;
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --text-heading: 1.375rem;
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(245, 248, 246, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+    }
+
+    .nav-links a {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
+    }
+
+    h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.85rem, 3.1vw, 2.45rem);
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      max-width: 32ch;
+    }
+
+    h2 {
+      margin: 2.4rem 0 0.75rem;
+      font-size: var(--text-heading);
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    p, li {
+      font-size: var(--text-body);
+      color: var(--ink);
+      max-width: 65ch;
+    }
+
+    p.muted {
+      color: var(--muted);
+    }
+
+    ul {
+      padding-left: 1.25rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    .callout {
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+      padding: 0.9rem 1.1rem;
+      border-radius: 9px;
+      font-size: var(--text-sm);
+      max-width: 72ch;
+      margin: 1.25rem 0 2rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 1.25rem 0 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-size: var(--text-sm);
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.8rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+      max-width: none;
+    }
+
+    th {
+      background-color: var(--surface-subtle);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td.highlight-col, th.highlight-col {
+      background-color: rgba(14, 104, 81, 0.05);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      background-color: var(--surface-subtle);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .cta-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      margin-top: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .cta-box p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+    }
+
+    .primary-btn {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem 1.25rem 2.5rem;
+      max-width: 1060px;
+      margin: 0 auto;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">goread-kit</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./#workbench">Local workbench</a>
+        <a href="#audio-matrix">7-app audio matrix</a>
+        <a href="#offline-audio">Offline commute prep</a>
+        <a href="#commute-to-anki">Obsidian &amp; Anki loop</a>
+        <a href="ios-bilingual-read-later-obsidian.html">Obsidian buyer guide</a>
+        <a href="https://github.com/JinghaoZhao/goread-kit">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>How to listen to foreign web and Substack articles in two languages on iPhone without cloud TTS lock-in</h1>
+    <p class="muted">
+      Updated December 28, 2026 · Engineering and study-workflow comparison across 7 iOS article-listening setups, written by the author of GoRead and <code>goread-kit</code>.
+    </p>
+
+    <p>
+      Standard text-to-speech apps assume you only listen in one language. If you save long English, Japanese, Spanish, or Chinese essays from Safari, Substack, or RSS feeds to build real second-language comprehension on a daily commute, monolingual readers force an awkward choice: listen only to the foreign original and lose the thread whenever a dense clause slips past, or listen only to a machine translation and get zero exposure to the original phrasing.
+    </p>
+    <p>
+      Technical blogs and research newsletters introduce a second failure mode for generic screen readers: raw HTTPS URLs, fenced code blocks, and Markdown tables get spelled out character by character in your headphones. Below is an objective breakdown of how seven iOS listening and language-reading workflows handle alternating bilingual audio, technical prose cleanup, offline flight readiness, and post-commute review.
+    </p>
+
+    <div class="callout">
+      Disclosure: I build <a href="https://goread.madvincent.app/#preview">GoRead v1.1</a> and the MIT-licensed <a href="https://github.com/JinghaoZhao/goread-kit">goread-kit</a> companion tools. Every architectural boundary of GoRead (iOS/iPadOS 18.0+ floor, translation-availability rule for bilingual playback, neural voice model pre-download, Mainland China cn App Store unavailability, and Google Play not yet live) is stated plainly below.
+    </div>
+
+    <h2 id="audio-matrix">Feature matrix across 7 iOS article-listening and bilingual study setups</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Commute &amp; study requirement</th>
+            <th class="highlight-col">GoRead v1.1</th>
+            <th>ElevenReader</th>
+            <th>Speechify</th>
+            <th>Voice Dream Reader</th>
+            <th>LingQ</th>
+            <th>Voicepaper / Safari Speak Screen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Alternating bilingual passage audio</td>
+            <td class="highlight-col">Reads each passage in the original language, then plays its translation when a distinct translation is available</td>
+            <td>Monolingual narration (cloud AI voices across many languages, one language per stream)</td>
+            <td>Monolingual narration across languages; no passage-by-passage original + translation alternation</td>
+            <td>Monolingual document and EPUB playback with fine speed and pronunciation controls</td>
+            <td>Target-language lesson audio paired with tap-to-define vocabulary rather than alternating bilingual TTS</td>
+            <td>Voicepaper supports dual-language study lists; Safari Speak Screen is strictly monolingual</td>
+          </tr>
+          <tr>
+            <td>Code blocks, tables &amp; URL prosody cleanup</td>
+            <td class="highlight-col">Automatically skips code blocks, Markdown tables, uncaptioned images, and raw URL clutter</td>
+            <td>Clean article extraction (inherited Omnivore parser roots), cloud-processed</td>
+            <td>Web/PDF extraction; code-heavy engineering posts can still read syntax tokens aloud</td>
+            <td>Strong EPUB/PDF text reflow; depends on imported file structure</td>
+            <td>Designed for prose transcripts and language lessons rather than code-heavy technical blogs</td>
+            <td>Safari Speak Screen reads navigation chrome, URLs, and code blocks verbatim</td>
+          </tr>
+          <tr>
+            <td>Visual reading when you unlock your phone</td>
+            <td class="highlight-col">Opens in clean Original prose first; link-safe double-tap on any paragraph toggles inline translation below it (per-article mode memory)</td>
+            <td>Synchronized monolingual word highlighting</td>
+            <td>Synchronized monolingual word highlighting and speed-reading view</td>
+            <td>Customizable monolingual typography and focus line</td>
+            <td>Color-coded unknown/known word tiles for intensive SRS vocabulary tracking</td>
+            <td>Voicepaper shows text list items; Safari shows standard web page or Reader View</td>
+          </tr>
+          <tr>
+            <td>Offline subway &amp; Airplane Mode playback</td>
+            <td class="highlight-col">Works offline once article text, Apple On-Device Translation packs, and optional Qwen3-TTS neural voice (or built-in iOS voices) are ready</td>
+            <td>Cloud streaming voices require connectivity unless specific offline downloads are cached</td>
+            <td>High-tier neural voices stream from cloud; offline falls back to local voices</td>
+            <td>Fully offline local TTS engine</td>
+            <td>Supports offline downloaded lessons for subscribers</td>
+            <td>iOS system voices work offline once article text is locally stored</td>
+          </tr>
+          <tr>
+            <td>Post-commute Obsidian &amp; Anki capture</td>
+            <td class="highlight-col">Direct local .md export of prose + bilingual highlights into Obsidian; <code>goread-vault</code> converts highlights to 4-column Anki TSV</td>
+            <td>No native local Obsidian bilingual highlight exporter</td>
+            <td>No direct local Obsidian or Anki bilingual export</td>
+            <td>Plain text highlight export (monolingual)</td>
+            <td>Built-in SRS flashcard review inside LingQ ecosystem (CSV export available)</td>
+            <td>Manual copy-paste</td>
+          </tr>
+          <tr>
+            <td>Account, pricing &amp; platforms</td>
+            <td class="highlight-col">No account; free core (~26.9 MB). iOS/iPadOS 18.0+ App Store (excl. Mainland China cn); signed Android 8.0+ APK &amp; Obtainium on GitHub Releases (Google Play not yet live)</td>
+            <td>Account required; cloud usage tiers / subscription</td>
+            <td>Account required; free basic voices, annual subscription for premium cloud voices</td>
+            <td>iOS subscription (legacy users retain prior features)</td>
+            <td>Account required; free limited tier, monthly/annual subscription for full imports</td>
+            <td>Voicepaper freemium on iOS; Safari Speak Screen built into iOS free</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When to choose ElevenReader, Speechify, Voice Dream, or LingQ instead</h2>
+    <ul>
+      <li><strong>Choose ElevenReader or Speechify</strong> if you listen strictly in one language while connected to cellular or Wi-Fi and want ultra-expressive cloud-hosted celebrity or studio narration across long PDFs and books.</li>
+      <li><strong>Choose Voice Dream Reader</strong> if your library consists primarily of monolingual EPUBs, PDFs, and Bookshare files and you rely on granular offline pronunciation dictionaries and visual line-masking accessibility tools.</li>
+      <li><strong>Choose LingQ</strong> if you are an early-to-intermediate language learner who wants every single word in a transcript color-coded by familiarity inside an all-in-one spaced-repetition platform.</li>
+      <li><strong>Choose GoRead v1.1</strong> if you already read intermediate-to-advanced foreign essays, Substack newsletters, and engineering blogs: read in clean original prose first, double-tap only the paragraphs where you want a translation check, switch to headphones on your commute to hear original and translated passages back to back without code-block noise, and keep every highlight as plain local Markdown.</li>
+    </ul>
+
+    <h2 id="offline-audio">Four quick checks before boarding a subway or flight</h2>
+    <p>
+      Because GoRead runs local-first without a background cloud account rewriting your articles, take thirty seconds while still on Wi-Fi before relying on offline bilingual audio:
+    </p>
+    <ul>
+      <li>Open the saved article in GoRead while online to confirm the full body prose finished extracting (if you subscribe via RSS or JSON Feed, you can paste the feed into the <a href="./#workbench">local feed preflight workbench</a> to verify whether it ships full text or truncated teasers).</li>
+      <li>Select <strong>Apple Translation (On-Device)</strong> in GoRead settings and download both source and target language packs in iOS <strong>Settings &gt; Apps &gt; Translate &gt; Languages</strong>.</li>
+      <li>Ensure paragraph translations are available for the passages you plan to hear bilingually: GoRead speaks each passage in the original language and follows with the translation only when a readable, distinct translation exists.</li>
+      <li>Play a five-second audio sample before disconnecting. If you want the optional on-device <code>Qwen3-TTS</code> Core ML neural voice, download that voice model first; when the neural model is not installed or does not cover a language, GoRead automatically uses iOS system voices.</li>
+    </ul>
+
+    <h2 id="commute-to-anki">Turning commute listening into Obsidian notes and Anki flashcards without overwriting reflections</h2>
+    <p>
+      Passive commute listening fades fast unless you anchor the one or two paragraphs that shifted your thinking. When a sentence stands out on the train, long-press or highlight that paragraph in GoRead (in <code>v1.1</code>, long-pressing previews the passage, translation, highlights, and notes on a clean Xuan-paper card) and export your highlights directly into your iPhone or iPad Obsidian vault folder.
+    </p>
+    <p>
+      One practical Obsidian habit: because GoRead writes combined highlight exports to a deterministic filename inside a connected vault folder, create a separate reflection note in Obsidian, type <code>[[</code> to link the exported GoRead file, and jot your own listening takeaway there so future highlight exports never overwrite handwritten commentary. Later on your Mac or in your browser, paste the exported Markdown into the <a href="./#workbench">Obsidian to Anki TSV tab</a> (or run <code>goread-vault --candidate-bilingual --anki-tsv</code>) to generate a 4-column tab-separated flashcard file ready for Anki import.
+    </p>
+
+    <div class="cta-box">
+      <div>
+        <h2>Preview the Xuan-paper bilingual reader in your browser</h2>
+        <p>
+          Toggle Original and Bilingual modes in 10 seconds on the interactive web preview, or install GoRead v1.1 free on <a href="https://apps.apple.com/app/id6845899205">App Store (iOS/iPadOS 18.0+)</a> and <a href="https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1">GitHub Releases / Obtainium (Android 8.0+)</a>.
+        </p>
+      </div>
+      <a class="primary-btn" href="https://goread.madvincent.app/#preview">Open browser demo</a>
+    </div>
+  </main>
+
+  <footer>
+    <span>MIT Licensed · <a href="./">Back to goread-kit workbench</a> · <a href="ios-bilingual-read-later-obsidian.html">iOS Obsidian Buyer Guide</a> · <a href="zh-ios-bilingual-read-later-obsidian.html">中文选型指南</a></span>
+    <span><a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">sitemap.xml</a> · <a href="https://github.com/JinghaoZhao/goread-kit">GitHub</a></span>
+  </footer>
+</body>
+</html>

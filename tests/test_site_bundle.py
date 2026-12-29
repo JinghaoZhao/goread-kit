@@ -87,6 +87,28 @@ class TestSiteBundle(unittest.TestCase):
         zh_types = {node.get("@type") for node in zh_payload.get("@graph", [])}
         self.assertEqual(zh_types, {"TechArticle", "FAQPage"})
 
+        audio_path = SITE_DIR / "bilingual-article-audio-commute-ios.html"
+        self.assertTrue(audio_path.is_file())
+        audio_html = audio_path.read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", audio_html)
+        self.assertNotIn(" \u2013 ", audio_html)
+        self.assertNotRegex(audio_html, r"transition\s*:\s*all")
+        self.assertNotIn("goread.madvincent.app/android", audio_html)
+        self.assertNotIn("goread.madvincent.app/pocket-alternative", audio_html)
+        self.assertNotIn("pending", audio_html.lower())
+        self.assertIn("Mainland China cn", audio_html)
+        self.assertIn("Google Play not yet live", audio_html)
+        self.assertIn("when a distinct translation is available", audio_html)
+        m_aud = re.search(
+            r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
+            audio_html,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(m_aud)
+        aud_payload = json.loads(m_aud.group(1))
+        aud_types = {node.get("@type") for node in aud_payload.get("@graph", [])}
+        self.assertEqual(aud_types, {"TechArticle", "FAQPage"})
+
     def test_llms_txt_sitemap_and_robots_exist_with_honest_claims(self) -> None:
         llms = (SITE_DIR / "llms.txt").read_text(encoding="utf-8")
         sitemap = (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")
@@ -98,6 +120,8 @@ class TestSiteBundle(unittest.TestCase):
         self.assertNotIn("goread.madvincent.app/android", llms)
         self.assertNotIn("goread.madvincent.app/pocket-alternative", llms)
         self.assertIn("https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html", sitemap)
+        self.assertIn("https://zhaojinghao.com/goread-kit/bilingual-article-audio-commute-ios.html", sitemap)
+        self.assertIn("https://zhaojinghao.com/goread-kit/bilingual-article-audio-commute-ios.html", llms)
         self.assertIn("https://zhaojinghao.com/goread-kit/llms.txt", sitemap)
         self.assertIn("Sitemap: https://zhaojinghao.com/goread-kit/sitemap.xml", robots)
 
