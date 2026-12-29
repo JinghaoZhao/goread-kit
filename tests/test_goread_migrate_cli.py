@@ -18,6 +18,7 @@ from goread_migrate_cli import (
     build_opml,
     build_stats_summary,
     canonicalize_web_url,
+    load_export_text,
     process_migration,
 )
 
@@ -206,6 +207,99 @@ class GoReadMigrateCliTests(unittest.TestCase):
             "- [ ] [alpha.substack.com](https://alpha.substack.com/p/untitled) (alpha.substack.com)",
             md,
         )
+
+    def test_omnivore_json_zip_and_raindrop_csv_exports(self) -> None:
+        import json as _json
+        import tempfile
+        import zipfile
+
+        omnivore_batch_1 = _json.dumps(
+            [
+                {
+                    "id": "om-1",
+                    "slug": "omnivore-tts-essay",
+                    "title": "Why Local Bilingual Audio Beats Cloud Lock-In",
+                    "url": "https://omnivore.app/me/omnivore-tts-essay",
+                    "originalArticleUrl": "https://notes.substack.com/p/bilingual-audio?utm_source=omnivore",
+                    "state": "Active",
+                    "savedAt": "2024-10-28T14:20:00.000Z",
+                    "labels": ["Substack", "TTS"],
+                },
+                {
+                    "id": "om-2",
+                    "slug": "archived-item",
+                    "title": "Old Archived Item",
+                    "url": "https://example.com/old-archived",
+                    "state": "Archived",
+                    "savedAt": "2024-10-29T09:00:00.000Z",
+                    "labels": [],
+                },
+            ]
+        )
+        omnivore_batch_2 = _json.dumps(
+            [
+                {
+                    "id": "om-3",
+                    "slug": "no-url-newsletter",
+                    "title": "Emailed Newsletter Without Web URL",
+                    "url": "https://omnivore.app/no_url?q=123",
+                    "state": "Active",
+                    "savedAt": "2024-10-30T10:00:00.000Z",
+                },
+                {
+                    "id": "om-4",
+                    "slug": "newer-essay",
+                    "title": "Core ML Neural Speech on iPhone",
+                    "url": "https://blog.example.org/coreml-tts?fbclid=abc",
+                    "state": "Active",
+                    "savedAt": "2024-10-30T12:00:00.000Z",
+                    "labels": [{"name": "iOS"}],
+                },
+            ]
+        )
+
+        r_json = process_migration(omnivore_batch_1, fmt="auto", include_archived=False, limit=10)
+        self.assertEqual(r_json["detected_format"], "omnivore_json")
+        self.assertEqual(
+            [e.url for e in r_json["selected_entries"]],
+            ["https://notes.substack.com/p/bilingual-audio"],
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            zip_path = os.path.join(tmpdir, "omnivore_export.zip")
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("metadata_0_to_20.json", omnivore_batch_1)
+                zf.writestr("metadata_20_to_40.json", omnivore_batch_2)
+                zf.writestr("content/om-1.html", "<p>body</p>")
+            merged_text, forced_fmt = load_export_text(zip_path)
+            self.assertEqual(forced_fmt, "omnivore_json")
+            r_zip = process_migration(merged_text, fmt=forced_fmt or "auto", include_archived=False, limit=10)
+            self.assertEqual(r_zip["skipped_non_http_rows"], 1)
+            self.assertEqual(
+                [e.url for e in r_zip["selected_entries"]],
+                [
+                    "https://blog.example.org/coreml-tts",
+                    "https://notes.substack.com/p/bilingual-audio",
+                ],
+            )
+            self.assertEqual(r_zip["candidate_inferred_feeds"][0].feed_url, "https://notes.substack.com/feed")
+
+        raindrop_csv = (
+            "id,title,note,excerpt,url,folder,tags,created,cover,highlights,favorite\n"
+            '1,"Compilers, Part 1: SSA",,Intro,https://compiler.substack.com/p/ssa?utm_medium=web,Reading/Compilers,"plt, ssa",2026-12-10T08:00:00Z,,,false\n'
+            '2,"Archived Bookmark",,,https://example.com/done,Reading/Archive,,2026-12-15T08:00:00Z,,,false\n'
+            '3,"Newer Systems Essay",,,https://systems.example.org/io?gclid=99,Unsorted,"systems",2026-12-20T08:00:00Z,,,true\n'
+        )
+        r_rd = process_migration(raindrop_csv, fmt="auto", include_archived=False, limit=10)
+        self.assertEqual(r_rd["detected_format"], "raindrop_csv")
+        self.assertEqual(
+            [e.url for e in r_rd["selected_entries"]],
+            [
+                "https://systems.example.org/io",
+                "https://compiler.substack.com/p/ssa",
+            ],
+        )
+        self.assertEqual(r_rd["selected_entries"][1].title, "Compilers, Part 1: SSA")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,8 @@
 """Zero-dependency local migration helper for GoRead (iOS / iPadOS).
 
 Parses local exports from Instapaper CSV, Readwise Reader CSV, legacy Pocket CSV
-or ril_export.html archives, and Netscape Bookmarks HTML (Safari / Chrome),
+or ril_export.html archives, Omnivore metadata_*.json (or Omnivore .zip export
+bundles), Raindrop.io CSV, and Netscape Bookmarks HTML (Safari / Chrome),
 normalizes URLs using the exact same rules as GoRead's URLValidation.swift, and
 emits:
   1) A small, deduplicated batch of candidate HTTP(S) article URLs (default
@@ -28,6 +29,7 @@ import os
 import re
 import sys
 import urllib.parse
+import zipfile
 from dataclasses import dataclass
 
 # Mirrors GoReadShared/Services/URLValidation.swift lines 13-36
@@ -238,8 +240,22 @@ class _BookmarkAndPocketHTMLParser(html.parser.HTMLParser):
 def detect_format(text: str, explicit_format: str = "auto") -> str:
     if explicit_format != "auto":
         return explicit_format
-    head = text[:2048].lstrip()
+    head = text[:4096].lstrip()
     lower_head = head.lower()
+    if head.startswith("[") or head.startswith("{"):
+        try:
+            parsed = json.loads(text)
+            items = parsed if isinstance(parsed, list) else (parsed.get("items") if isinstance(parsed, dict) else None)
+            if isinstance(items, list):
+                if not items:
+                    return "omnivore_json"
+                first = items[0]
+                if isinstance(first, dict) and any(
+                    k in first for k in ("savedAt", "originalArticleUrl", "slug", "state", "url")
+                ):
+                    return "omnivore_json"
+        except ValueError:
+            pass
     if "<html" in lower_head or "<!doctype" in lower_head or "<a " in lower_head:
         if "ril_export" in lower_head or "<h1>unread</h1>" in lower_head or "time_added=" in lower_head:
             return "pocket_html"
@@ -253,12 +269,101 @@ def detect_format(text: str, explicit_format: str = "auto") -> str:
         return "instapaper_csv"
     if "location" in cols or "source url" in cols or "source_url" in cols or "readwise url" in cols:
         return "readwise_csv"
+    if "url" in cols and ("created" in cols or "highlights" in cols or "favorite" in cols or "excerpt" in cols):
+        return "raindrop_csv"
     if "url" in cols:
         return "instapaper_csv"
     raise ValueError("Unable to auto-detect export format; pass --format explicitly.")
 
 
+def _parse_omnivore_items(items: list[dict], start_order: int = 0) -> tuple[list[SavedEntry], int]:
+    entries: list[SavedEntry] = []
+    skipped_non_http = 0
+    for offset, item in enumerate(items):
+        if not isinstance(item, dict):
+            continue
+        orig_cand = str(item.get("originalArticleUrl") or "").strip()
+        url_cand = str(item.get("url") or "").strip()
+        had_raw = bool(orig_cand or url_cand)
+        chosen = ""
+        for cand in (orig_cand, url_cand):
+            canon_cand = canonicalize_web_url(cand)
+            if canon_cand:
+                host = (urllib.parse.urlsplit(canon_cand).hostname or "").lower()
+                if not (host == "omnivore.app" or host.endswith(".omnivore.app")):
+                    chosen = canon_cand
+                    break
+        if not chosen:
+            if had_raw:
+                skipped_non_http += 1
+            continue
+        state = str(item.get("state") or "Active").strip().lower()
+        raw_labels = item.get("labels") or []
+        label_names: set[str] = set()
+        if isinstance(raw_labels, list):
+            for lb in raw_labels:
+                if isinstance(lb, dict):
+                    label_names.add(str(lb.get("name") or "").strip().lower())
+                else:
+                    label_names.add(str(lb).strip().lower())
+        is_archived = (
+            state in ("archived", "archive", "deleted")
+            or "archived" in label_names
+            or "archive" in label_names
+            or bool(item.get("archivedAt"))
+        )
+        ts = _parse_timestamp(
+            str(item.get("savedAt") or item.get("createdAt") or item.get("publishedAt") or "")
+        )
+        title = str(item.get("title") or "").strip() or urllib.parse.urlsplit(chosen).hostname or chosen
+        entries.append(
+            SavedEntry(
+                url=chosen,
+                title=title,
+                is_archived=is_archived,
+                timestamp=ts,
+                order_index=start_order + offset,
+            )
+        )
+    return entries, skipped_non_http
+
+
+def load_export_text(path: str) -> tuple[str, str | None]:
+    """Load plain text export, or merge metadata*.json files inside an Omnivore .zip export."""
+    if zipfile.is_zipfile(path):
+        merged_items: list[dict] = []
+        with zipfile.ZipFile(path, "r") as zf:
+            meta_names = sorted(
+                n
+                for n in zf.namelist()
+                if not n.endswith("/")
+                and os.path.basename(n).lower().startswith("metadata")
+                and n.lower().endswith(".json")
+            )
+            if not meta_names:
+                meta_names = sorted(
+                    n for n in zf.namelist() if not n.endswith("/") and n.lower().endswith(".json")
+                )
+            for name in meta_names:
+                raw_bytes = zf.read(name)
+                parsed = json.loads(raw_bytes.decode("utf-8", errors="replace"))
+                if isinstance(parsed, list):
+                    merged_items.extend(x for x in parsed if isinstance(x, dict))
+                elif isinstance(parsed, dict) and isinstance(parsed.get("items"), list):
+                    merged_items.extend(x for x in parsed["items"] if isinstance(x, dict))
+        return json.dumps(merged_items, ensure_ascii=False), "omnivore_json"
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        return f.read(), None
+
+
 def parse_entries(text: str, fmt: str) -> tuple[list[SavedEntry], int]:
+    if fmt == "omnivore_json":
+        parsed = json.loads(text)
+        items = parsed if isinstance(parsed, list) else (parsed.get("items") or [])
+        if not isinstance(items, list):
+            raise ValueError("Invalid Omnivore JSON export: expected array of article metadata objects.")
+        return _parse_omnivore_items(items)
+
     if fmt in ("pocket_html", "bookmarks_html"):
         parser = _BookmarkAndPocketHTMLParser(is_pocket_export=(fmt == "pocket_html"))
         parser.feed(text)
@@ -285,7 +390,20 @@ def parse_entries(text: str, fmt: str) -> tuple[list[SavedEntry], int]:
             had_raw_candidate = bool(raw_url)
             folder = norm_row.get("folder", "unread").lower()
             is_archived = folder in ("archive", "archived")
-            ts = _parse_timestamp(norm_row.get("timestamp"))
+            ts = _parse_timestamp(norm_row.get("timestamp") or norm_row.get("created"))
+        elif fmt == "raindrop_csv":
+            raw_url = norm_row.get("url", "")
+            had_raw_candidate = bool(raw_url)
+            folder = norm_row.get("folder", "").lower()
+            tags_lower = {t.strip().lower() for t in (norm_row.get("tags") or "").split(",") if t.strip()}
+            leaf_folder = folder.rsplit("/", 1)[-1].strip() if folder else ""
+            is_archived = (
+                folder in ("archive", "archived", "trash")
+                or leaf_folder in ("archive", "archived", "trash")
+                or "archived" in tags_lower
+                or "archive" in tags_lower
+            )
+            ts = _parse_timestamp(norm_row.get("created") or norm_row.get("timestamp"))
         elif fmt == "readwise_csv":
             # Prefer external Source URL over readwise.io wrapper URLs
             src_candidate = norm_row.get("source url") or norm_row.get("source_url") or ""
@@ -549,6 +667,8 @@ def main() -> int:
             "pocket_csv",
             "pocket_html",
             "readwise_csv",
+            "omnivore_json",
+            "raindrop_csv",
             "bookmarks_html",
         ],
     )
@@ -585,12 +705,12 @@ def main() -> int:
         print(f"Error: input file not found: {args.input}", file=sys.stderr)
         return 1
 
-    with open(args.input, "r", encoding="utf-8", errors="replace") as f:
-        content = f.read()
+    content, forced_fmt = load_export_text(args.input)
+    effective_fmt = args.format if args.format != "auto" else (forced_fmt or "auto")
 
     result = process_migration(
         content,
-        fmt=args.format,
+        fmt=effective_fmt,
         include_archived=args.include_archived,
         limit=args.limit,
     )

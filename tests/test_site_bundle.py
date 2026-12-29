@@ -99,6 +99,7 @@ class TestSiteBundle(unittest.TestCase):
         self.assertIn("Mainland China cn", audio_html)
         self.assertIn("Google Play not yet live", audio_html)
         self.assertIn("when a distinct translation is available", audio_html)
+        self.assertIn('hreflang="zh"', audio_html)
         m_aud = re.search(
             r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
             audio_html,
@@ -108,6 +109,29 @@ class TestSiteBundle(unittest.TestCase):
         aud_payload = json.loads(m_aud.group(1))
         aud_types = {node.get("@type") for node in aud_payload.get("@graph", [])}
         self.assertEqual(aud_types, {"TechArticle", "FAQPage"})
+
+        zh_audio_path = SITE_DIR / "zh-bilingual-article-audio-commute-ios.html"
+        self.assertTrue(zh_audio_path.is_file())
+        zh_audio = zh_audio_path.read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", zh_audio)
+        self.assertNotIn(" \u2013 ", zh_audio)
+        self.assertNotRegex(zh_audio, r"transition\s*:\s*all")
+        self.assertNotIn("goread.madvincent.app/android", zh_audio)
+        self.assertNotIn("goread.madvincent.app/pocket-alternative", zh_audio)
+        self.assertNotIn("pending", zh_audio.lower())
+        self.assertNotIn("台" + "湾", zh_audio)
+        self.assertIn("中国大陆", zh_audio)
+        self.assertIn("Google Play 商店页尚未上架", zh_audio)
+        self.assertIn('hreflang="en"', zh_audio)
+        m_za = re.search(
+            r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
+            zh_audio,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(m_za)
+        za_payload = json.loads(m_za.group(1))
+        za_types = {node.get("@type") for node in za_payload.get("@graph", [])}
+        self.assertEqual(za_types, {"TechArticle", "FAQPage"})
 
     def test_llms_txt_sitemap_and_robots_exist_with_honest_claims(self) -> None:
         llms = (SITE_DIR / "llms.txt").read_text(encoding="utf-8")
@@ -121,7 +145,9 @@ class TestSiteBundle(unittest.TestCase):
         self.assertNotIn("goread.madvincent.app/pocket-alternative", llms)
         self.assertIn("https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html", sitemap)
         self.assertIn("https://zhaojinghao.com/goread-kit/bilingual-article-audio-commute-ios.html", sitemap)
+        self.assertIn("https://zhaojinghao.com/goread-kit/zh-bilingual-article-audio-commute-ios.html", sitemap)
         self.assertIn("https://zhaojinghao.com/goread-kit/bilingual-article-audio-commute-ios.html", llms)
+        self.assertIn("https://zhaojinghao.com/goread-kit/zh-bilingual-article-audio-commute-ios.html", llms)
         self.assertIn("https://zhaojinghao.com/goread-kit/llms.txt", sitemap)
         self.assertIn("Sitemap: https://zhaojinghao.com/goread-kit/sitemap.xml", robots)
 

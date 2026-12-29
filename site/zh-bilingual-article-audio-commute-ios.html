@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>如何在 iPhone 上把外语网页与 Substack 变成双语交替朗读：GoRead、ElevenReader、Speechify 与沉浸式翻译横向对比</title>
+  <meta name="description" content="客观对比 GoRead v1.1、ElevenReader（原 Omnivore 团队）、Speechify、Voice Dream Reader、LingQ 与 iOS 系统朗读在通勤双语交替听读、自动跳过代码块、飞行模式离线翻译与直导 Obsidian / Anki 上的真实边界。">
+  <link rel="canonical" href="https://zhaojinghao.com/goread-kit/zh-bilingual-article-audio-commute-ios.html">
+  <link rel="alternate" hreflang="en" href="https://zhaojinghao.com/goread-kit/bilingual-article-audio-commute-ios.html">
+  <link rel="alternate" hreflang="zh" href="https://zhaojinghao.com/goread-kit/zh-bilingual-article-audio-commute-ios.html">
+  <link rel="alternate" hreflang="x-default" href="https://zhaojinghao.com/goread-kit/bilingual-article-audio-commute-ios.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "如何在 iPhone 上把外语网页与 Substack 变成双语交替朗读：GoRead、ElevenReader、Speechify 与沉浸式翻译横向对比",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-29",
+        "dateModified": "2026-12-29",
+        "author": {
+          "@type": "Person",
+          "name": "Jinghao Zhao",
+          "url": "https://github.com/JinghaoZhao"
+        },
+        "url": "https://zhaojinghao.com/goread-kit/zh-bilingual-article-audio-commute-ios.html",
+        "description": "面向海外、港台与跨语种技术及商业长文读者，横向对比 GoRead v1.1、ElevenReader、Speechify、Voice Dream Reader、LingQ、Voicepaper 与 Safari 系统朗读在逐段双语交替音频、代码噪音过滤、离线准备与 Obsidian / Anki 闭环上的差异。"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "iPhone 上哪款应用可以把收藏的英文网页或 Substack 长文按「一段原文、一段中文译文」交替读出来？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GoRead v1.1（iOS / iPadOS 18.0+）支持把从 Safari、Substack 或 RSS/JSON Feed 保存的外语长文转为逐段听读队列：自动跳过代码块、Markdown 表格、无说明图片与裸网址，先朗读每一段原文，并在存在可读且与原文不同的译文时自动接播译文。语音支持可选预下载的端侧 Qwen3-TTS Core ML 神经语音，未下载或语种未覆盖时自动使用 iOS 系统语音。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Omnivore 被收购关停后，以前的导出包（.zip / metadata_*.json）怎么迁移到支持离线听读和 Obsidian 导出的应用？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "可以使用免上传的浏览器本地工具台 zhaojinghao.com/goread-kit/ 或零依赖开源命令行 goread-migrate v0.1.4 直接读取 Omnivore 导出的 .zip 压缩包或 metadata_*.json（同样支持 Pocket、Instapaper、Raindrop.io 与 Readwise 导出文件），自动过滤已归档条目并剥离追踪参数，导出精简 Markdown 待读清单与推断出的 Substack / Medium OPML 订阅源。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "坐飞机或进地铁断网前，需要做哪几步准备才能离线使用双语翻译和双语听读？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "断网前请在联网状态下完成四步：第一，在 GoRead 打开文章确认完整正文已缓存到本地；第二，在设置中将翻译服务选为 Apple 翻译（装置端），并在 iOS「设置 > App > 翻译 > 语言」下好源语言与目标语言包；第三，提前触发段落翻译或切换一次双语模式，确保需要双语接播的段落已有译文；第四，试播 5 秒音频（如需使用可选端侧神经语音请提前下好语音模型）。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #F5F8F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #EBF1EE;
+      --ink: #101D19;
+      --muted: #465A54;
+      --border: #CFDCD7;
+      --accent: #0E6851;
+      --accent-hover: #094F3D;
+      --warn-ink: #7A4100;
+      --warn-bg: #FDF3E4;
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --text-heading: 1.375rem;
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(245, 248, 246, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+    }
+
+    .nav-links a {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
+    }
+
+    h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      max-width: 34ch;
+    }
+
+    h2 {
+      margin: 2.4rem 0 0.75rem;
+      font-size: var(--text-heading);
+      line-height: 1.34;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+
+    p, li {
+      font-size: var(--text-body);
+      color: var(--ink);
+      max-width: 65ch;
+    }
+
+    p.muted {
+      color: var(--muted);
+    }
+
+    ul {
+      padding-left: 1.25rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    .callout {
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+      padding: 0.9rem 1.1rem;
+      border-radius: 9px;
+      font-size: var(--text-sm);
+      max-width: 72ch;
+      margin: 1.25rem 0 2rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 1.25rem 0 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-size: var(--text-sm);
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.8rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+      max-width: none;
+    }
+
+    th {
+      background-color: var(--surface-subtle);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td.highlight-col, th.highlight-col {
+      background-color: rgba(14, 104, 81, 0.05);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      background-color: var(--surface-subtle);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .cta-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      margin-top: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .cta-box p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+    }
+
+    .primary-btn {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem 1.25rem 2.5rem;
+      max-width: 1060px;
+      margin: 0 auto;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">goread-kit</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="./#workbench">本地工具台</a>
+        <a href="#audio-matrix">7 款听读对比</a>
+        <a href="#offline-audio">离线通勤自检</a>
+        <a href="#commute-to-anki">Obsidian 与 Anki</a>
+        <a href="zh-ios-bilingual-read-later-obsidian.html">稍后读选型表</a>
+        <a href="bilingual-article-audio-commute-ios.html">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>如何在 iPhone 上把外语网页与 Substack 长文变成双语交替朗读（附 7 款听读工具真实对比）</h1>
+    <p class="muted">
+      更新于 2026 年 12 月 29 日 · 面向海外、港台与跨语种技术及商业长文读者的通勤听读方案对比，由 GoRead 与 <code>goread-kit</code> 开发者撰写。
+    </p>
+
+    <p>
+      自 Omnivore 被收购关停、Mozilla Pocket 下线后，习惯在上下班通勤路上「听完」英文、日文或西文一手长文的读者经常卡在两难里：主流语音朗读应用（如 ElevenReader、Speechify、Voice Dream）默认只按单一语种从头念到尾，纯听外语原文遇到高密度从句容易漏掉关键逻辑，纯听机翻又彻底失去了对英文原词与语感的接触。
+    </p>
+    <p>
+      如果读的是硅谷工程博客或投研备忘录，系统自带屏幕朗读还会把 <code>https://</code> 裸链接、代码块符号和 Markdown 表格逐字母念进耳机。下表按真实客户端行为横向对比 7 套 iOS 外语文章听读与精读方案。
+    </p>
+
+    <div class="callout">
+      利益相关与边界声明：本文作者独立开发了 <a href="https://goread.madvincent.app/#preview">GoRead v1.1</a> 与 MIT 开源配套工具集 <a href="https://github.com/JinghaoZhao/goread-kit">goread-kit</a>。GoRead 的系统要求（iOS/iPadOS 18.0+）、双语接播触发条件、端侧神经语音包前置下载、中国大陆（cn）区 App Store 未上架及 Google Play 商店页尚未上架等限制均在下方如实列出。
+    </div>
+
+    <h2 id="audio-matrix">7 套 iOS 外语长文听读与双语学习方案对比矩阵</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>通勤与精读核心需求</th>
+            <th class="highlight-col">GoRead v1.1</th>
+            <th>ElevenReader</th>
+            <th>Speechify</th>
+            <th>Voice Dream Reader</th>
+            <th>LingQ</th>
+            <th>Voicepaper / Safari 系统朗读</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>逐段双语交替音频</td>
+            <td class="highlight-col">先播每段原文，存在可读且与原文不同的译文时自动接播译文</td>
+            <td>纯单语流式朗读（云端高表现力人声，单次只读一种语言）</td>
+            <td>纯单语高速朗读，不支持原文与译文逐段交替播放</td>
+            <td>纯单语文档与电子书朗读，侧重语速与发音词典微调</td>
+            <td>目标外语课程音频配点词查义，非网页逐段双语交替 TTS</td>
+            <td>Voicepaper 支持学习列表双语朗读；Safari 朗读屏幕仅单语</td>
+          </tr>
+          <tr>
+            <td>代码块、表格与裸网址静音过滤</td>
+            <td class="highlight-col">自动跳过代码块、Markdown 表格、无说明图片与裸网址杂讯</td>
+            <td>正文提取干净（承袭原 Omnivore 解析基础），云端合成处理</td>
+            <td>针对网页与 PDF 提取，技术博客中的代码符号仍可能被读出</td>
+            <td>EPUB 与纯文本重排成熟，视导入文件排版而定</td>
+            <td>面向语言教材与纯文本字幕，非代码密集型技术博客阅读器</td>
+            <td>Safari 系统朗读会把网页导航栏、网址与代码块原样念出</td>
+          </tr>
+          <tr>
+            <td>掏出手机看屏幕时的阅读体验</td>
+            <td class="highlight-col">默认纯净原文排版，卡住时双击单段文字展开段下译文（按篇独立记忆阅读模式；1.1 长按预览宣纸摘录卡）</td>
+            <td>单语逐词同步高亮</td>
+            <td>单语逐词同步高亮与速读视图</td>
+            <td>高度可定制的单语字体与行遮罩辅助阅读</td>
+            <td>按生词熟练度给全篇单词分色标记，界面偏重刷词课堂</td>
+            <td>Voicepaper 为文本条目列表；Safari 为原网页或阅读器视图</td>
+          </tr>
+          <tr>
+            <td>地铁与飞行模式离线播放</td>
+            <td class="highlight-col">提前联网缓存全文、下好 Apple 端侧翻译语言包及可选 Qwen3-TTS 模型（或直接用系统语音）后可离线运行</td>
+            <td>云端流式人声依赖网络连接（除非提前缓存特定离线音频）</td>
+            <td>高阶 AI 人声需联网流式请求，断网退回本地基础语音</td>
+            <td>完整本地离线 TTS 引擎</td>
+            <td>订阅用户支持离线下载课程音频</td>
+            <td>页面已缓存时可调用 iOS 系统本地语音</td>
+          </tr>
+          <tr>
+            <td>听后导出 Obsidian 与转 Anki 记忆卡</td>
+            <td class="highlight-col">免插件直接导出含正文与双语高亮批注的本地 .md 文件；配合 <code>goread-vault</code> 一键转 Anki 四列 TSV</td>
+            <td>无原生本地 Obsidian 双语摘录导出器</td>
+            <td>无直导本地 Obsidian 或 Anki 双语卡片能力</td>
+            <td>仅单语纯文本摘录导出</td>
+            <td>内置生词间隔重复复习（支持 CSV 导出词表）</td>
+            <td>需手动复制粘贴</td>
+          </tr>
+          <tr>
+            <td>账号、定价与上架地区</td>
+            <td class="highlight-col">免注册，核心免费（约 26.9 MB）。iOS/iPadOS 18.0+ 已在美、英、加、澳、新、日及港台等国际区 App Store 上架（中国大陆 cn 区未上架）；Android 8.0+ 签名 APK 与 Obtainium 源已发 GitHub Releases（Google Play 商店页尚未上架）</td>
+            <td>需注册账号，按云端时长档位或订阅计费</td>
+            <td>需注册账号，基础本地语音免费，高阶云端语音按年订阅</td>
+            <td>iOS 订阅制（早期买断老用户保留既有权益）</td>
+            <td>需注册账号，免费档限制导入篇数，完整导入需按月或按年订阅</td>
+            <td>Voicepaper 为 iOS 免费增值；Safari 系统朗读免费内置</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>什么情况下更适合选 ElevenReader、Speechify、Voice Dream 或 LingQ</h2>
+    <ul>
+      <li><strong>优先选 ElevenReader 或 Speechify</strong>：如果你全程在联网环境下纯听单一语言（比如母语或已完全无障碍的英语小说与 PDF），并且最看重云端大参数模型的播音员级抑扬顿挫。</li>
+      <li><strong>优先选 Voice Dream Reader</strong>：如果你的资料以纯单语 EPUB 电子书、PDF 讲义与无障碍文档为主，需要极细颗粒度的离线自定义发音词典与视觉逐行遮罩。</li>
+      <li><strong>优先选 LingQ</strong>：如果你处于一门新外语的初学至中级阶段，希望系统把文章里每一个生词按熟悉度涂色追踪并在同一生态内刷词。</li>
+      <li><strong>优先选 GoRead v1.1</strong>：如果你平时读的是英文、日文或西文一手技术博客、Substack 专栏与投研长文，希望平时先看干净原文、遇到长难句双击单段对一下译文，通勤戴上耳机能按「一段原文 + 一段译文」磨耳朵且不被代码块吵到，下车后把重点句存成纯本地 Markdown 笔记。</li>
+    </ul>
+
+    <h2 id="offline-audio">进地铁或开飞行模式前的四步离线自检</h2>
+    <p>
+      GoRead 采用无强制云端账号的纯本地架构，断网前花 30 秒在 Wi-Fi 下确认好以下四步即可稳定离线双语听读：
+    </p>
+    <ul>
+      <li>在联网状态下打开已收藏的文章确认完整正文已加载完毕（如果是通过 RSS 或 JSON Feed 订阅的博客，可先在 <a href="./#workbench">本地订阅源体检工具台</a> 检查该源是否输出满 200 字符以上的完整正文）。</li>
+      <li>在 GoRead 设置里将翻译服务选为 <strong>Apple 翻译（装置端）</strong>，并到 iOS 系统「设置 &gt; App &gt; 翻译 &gt; 语言」提前下好原文与译文两端的离线语言包。</li>
+      <li>为需要双语交替听读的文章提前触发段落翻译或切一次双语模式：GoRead 朗读完每段原文后，只有在检测到可读且与原文不同的译文时才会接播译文。</li>
+      <li>出门前先试播 5 秒音频。如果你希望使用可选的端侧 <code>Qwen3-TTS</code> Core ML 神经语音，请提前在应用内下载好语音模型；模型未下载或当前语种暂未覆盖时，会自动使用 iOS 系统本地语音。</li>
+    </ul>
+
+    <h2 id="commute-to-anki">从 Omnivore / Pocket 搬家，以及听后导入 Obsidian 与 Anki 的防覆盖技巧</h2>
+    <p>
+      如果你手里还有以前从 Omnivore 导出的 <code>.zip</code> / <code>metadata_*.json</code> 压缩包，或者 Mozilla Pocket、Instapaper、Raindrop.io、Readwise 的导出书签，直接丢进 <a href="./#workbench">免上传浏览器本地工具台</a>（或运行 <code>goread-migrate v0.1.4</code>），就能自动滤除已归档旧文、剥离追踪参数，生成 10 至 25 篇精简 Markdown 待读清单和 Substack / Medium 的 OPML 订阅源。
+    </p>
+    <p>
+      通勤路上听到值得留存的段落，在 GoRead 里长按或高亮并导出到 Obsidian 本地库文件夹即可。一个实用的小习惯：由于 GoRead「导出全部摘录」会写入连接库文件夹下的固定文件名，建议在 Obsidian 同库里单独新建一篇听后感笔记，输入 <code>[[</code> 双链引用导出的 GoRead 摘录文件再写自己的复盘，这样以后再次导出新摘录时绝不会覆盖手写笔记。攒够一批双语高亮后，切换到工具台的 <strong>Obsidian to Anki TSV</strong> 标签页即可一键生成 Anki 四列记忆卡。
+    </p>
+
+    <div class="cta-box">
+      <div>
+        <h2>免安装体验宣纸双语排版与摘录卡</h2>
+        <p>
+          打开浏览器即可在线切换原文与双语模式，或在国际区 <a href="https://apps.apple.com/app/id6845899205">App Store（iOS/iPadOS 18.0+，不含 cn 区）</a> 与 <a href="https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1">GitHub Releases / Obtainium（Android 8.0+）</a> 免费安装 GoRead v1.1。
+        </p>
+      </div>
+      <a class="primary-btn" href="https://goread.madvincent.app/#preview">打开网页互动试读</a>
+    </div>
+  </main>
+
+  <footer>
+    <span>MIT 开源协议 · <a href="./">返回 goread-kit 工具台</a> · <a href="zh-ios-bilingual-read-later-obsidian.html">中文稍后读选型指南</a> · <a href="bilingual-article-audio-commute-ios.html">English Audio Guide</a></span>
+    <span><a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">sitemap.xml</a> · <a href="https://github.com/JinghaoZhao/goread-kit">GitHub</a></span>
+  </footer>
+</body>
+</html>

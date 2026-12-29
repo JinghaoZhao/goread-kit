@@ -692,7 +692,7 @@
             Feed discovery &amp; preflight
           </button>
           <button type="button" role="tab" id="tab-migrate" aria-selected="false" aria-controls="workbench-panel">
-            Pocket &amp; Instapaper migrator
+            Pocket &amp; Omnivore migrator
           </button>
           <button type="button" role="tab" id="tab-vault" aria-selected="false" aria-controls="workbench-panel">
             Obsidian to Anki TSV
@@ -708,6 +708,7 @@
             <option value="blog_html">Saved blog HTML (hidden RSS + JSON Feed)</option>
             <option value="rss_mixed">RSS 2.0 feed (full text vs teaser items)</option>
             <option value="pocket_html">Mozilla Pocket HTML export (unread batch)</option>
+            <option value="omnivore_json">Omnivore JSON export (metadata_*.json)</option>
             <option value="obsidian_md">GoRead Obsidian bilingual highlights (.md)</option>
             <option value="goread_backup">GoRead library.json backup (SHA-256 envelope)</option>
           </select>
@@ -922,7 +923,7 @@
     <section id="cli" class="content-section">
       <h2>Run the Python 3 standard-library CLIs with uvx or pipx</h2>
       <p class="section-desc">
-        For batch processing thousands of saved articles, verifying <code>.goreadbackup</code> archives, or converting Obsidian bilingual highlights into 4-column Anki TSV flashcards on macOS and Linux, run <code>goread-kit</code> (<code>v0.1.3</code>, zero third-party packages) directly from terminal.
+        For batch processing thousands of saved articles (including Omnivore <code>.zip</code> / <code>metadata_*.json</code> and Raindrop.io CSV exports), verifying <code>.goreadbackup</code> archives, or converting Obsidian bilingual highlights into 4-column Anki TSV flashcards on macOS and Linux, run <code>goread-kit</code> (<code>v0.1.4</code>, zero third-party packages) directly from terminal.
       </p>
       <pre class="cli-block"><code># 1. Discover hidden RSS/Atom/JSON Feeds from a saved blog HTML page and emit OPML 2.0
 uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-feed-preflight blog.html --source-url https://dynomight.net --opml-out feeds.opml
@@ -986,7 +987,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
 
   <footer>
     <span>MIT Licensed · Built by <a href="https://github.com/JinghaoZhao">Jinghao Zhao</a> (<a href="https://x.com/madvincent4">@madvincent4</a>) · Companion project: <a href="https://github.com/JinghaoZhao/podlocal">PodLocal</a></span>
-    <span><a href="ios-bilingual-read-later-obsidian.html">iOS Buyer Guide</a> · <a href="bilingual-article-audio-commute-ios.html">Bilingual Commute Audio Guide</a> · <a href="zh-ios-bilingual-read-later-obsidian.html">中文选型指南</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/JinghaoZhao/goread-kit/releases/tag/v0.1.3">Release v0.1.3</a> · <a href="https://github.com/JinghaoZhao/goread-kit">Source on GitHub</a></span>
+    <span><a href="ios-bilingual-read-later-obsidian.html">iOS Buyer Guide</a> · <a href="bilingual-article-audio-commute-ios.html">Bilingual Commute Audio Guide</a> · <a href="zh-ios-bilingual-read-later-obsidian.html">中文选型指南</a> · <a href="zh-bilingual-article-audio-commute-ios.html">中文通勤听读指南</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/JinghaoZhao/goread-kit/releases/tag/v0.1.4">Release v0.1.4</a> · <a href="https://github.com/JinghaoZhao/goread-kit">Source on GitHub</a></span>
   </footer>
 
   <script>
@@ -1043,6 +1044,39 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
             '  <li><a href="https://example.com/already-finished-2024" time_added="1710000000">Already archived article</a></li>',
             '</ul></body></html>'
           ].join('\n')
+        },
+        omnivore_json: {
+          mode: 'migrate',
+          baseUrl: '',
+          content: JSON.stringify([
+            {
+              id: 'om-101',
+              slug: 'bilingual-commute-audio',
+              title: 'Why passage-by-passage bilingual TTS beats monolingual cloud streams',
+              url: 'https://omnivore.app/me/bilingual-commute-audio',
+              originalArticleUrl: 'https://notes.substack.com/p/bilingual-commute-audio?utm_source=omnivore',
+              state: 'Active',
+              savedAt: '2024-10-29T15:10:00.000Z',
+              labels: ['Substack', 'Audio']
+            },
+            {
+              id: 'om-102',
+              slug: 'coreml-speech-latency',
+              title: 'Keeping Core ML speech responsive on iPhone',
+              url: 'https://simonwillison.net/2026/Dec/22/coreml-notes/?fbclid=xyz',
+              state: 'Active',
+              savedAt: '2024-10-30T09:00:00.000Z',
+              labels: ['iOS']
+            },
+            {
+              id: 'om-103',
+              slug: 'archived-old-post',
+              title: 'Archived Omnivore article',
+              url: 'https://example.com/archived-omnivore',
+              state: 'Archived',
+              savedAt: '2024-09-01T00:00:00.000Z'
+            }
+          ], null, 2)
         },
         obsidian_md: {
           mode: 'vault',
@@ -1493,6 +1527,42 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
         return null;
       }
 
+      function parseCsvRow(line) {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              cur += '"';
+              i += 1;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            out.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      function parseFlexibleTimestamp(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return 0;
+        if (/^\d+$/.test(s)) return parseInt(s, 10) || 0;
+        const ms = Date.parse(s);
+        return Number.isNaN(ms) ? 0 : Math.floor(ms / 1000);
+      }
+
       function analyzeMigrateInput(text) {
         const trimmed = text.trim();
         const cap = parseInt(batchLimitSelect.value, 10) || 10;
@@ -1500,7 +1570,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
           m1Val.textContent = '0';
           m2Val.textContent = '0';
           m3Val.textContent = '0';
-          boundaryBanner.textContent = 'Drop a local Pocket HTML/CSV, Instapaper CSV, or Readwise CSV export.';
+          boundaryBanner.textContent = 'Drop a local Pocket HTML/CSV, Omnivore metadata_*.json, Instapaper CSV, Raindrop.io CSV, or Readwise CSV export.';
           renderEmpty('No bookmarks loaded.');
           return;
         }
@@ -1509,7 +1579,39 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
         let skippedNonHttp = 0;
         let skippedArchived = 0;
 
-        if (/<!doctype\s+html|<html[\s>]|<ul[\s>]|<a\s/i.test(trimmed)) {
+        if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            const items = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : []);
+            items.forEach(function (it) {
+              if (!it || typeof it !== 'object') return;
+              const state = String(it.state || 'Active').toLowerCase();
+              const labels = Array.isArray(it.labels) ? it.labels.map(function (l) { return String((l && l.name) || l || '').toLowerCase(); }) : [];
+              if (state === 'archived' || state === 'archive' || state === 'deleted' || labels.indexOf('archived') !== -1 || it.archivedAt) {
+                skippedArchived += 1;
+                return;
+              }
+              const candidates = [it.originalArticleUrl, it.url];
+              let clean = null;
+              for (let k = 0; k < candidates.length; k++) {
+                const c = cleanTrackingUrl(String(candidates[k] || ''));
+                if (c) {
+                  const host = new URL(c).hostname.toLowerCase();
+                  if (host !== 'omnivore.app' && !host.endsWith('.omnivore.app')) {
+                    clean = c;
+                    break;
+                  }
+                }
+              }
+              if (!clean) {
+                skippedNonHttp += 1;
+                return;
+              }
+              const ts = parseFlexibleTimestamp(it.savedAt || it.createdAt || it.publishedAt);
+              unread.push({ title: String(it.title || clean).trim(), url: clean, ts: ts });
+            });
+          } catch (_) {}
+        } else if (/<!doctype\s+html|<html[\s>]|<ul[\s>]|<a\s/i.test(trimmed)) {
           const doc = new DOMParser().parseFromString(trimmed, 'text/html');
           Array.from(doc.querySelectorAll('a[href]')).forEach(function (a) {
             const rawHref = (a.getAttribute('href') || '').trim();
@@ -1533,25 +1635,42 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
         } else {
           const lines = trimmed.split(/\r?\n/).filter(Boolean);
           if (lines.length > 1) {
-            const headers = lines[0].split(',').map(function (h) { return h.trim().replace(/^"|"$/g, '').toLowerCase(); });
+            const headers = parseCsvRow(lines[0]).map(function (h) { return h.toLowerCase(); });
+            const srcUrlIdx = headers.findIndex(function (h) { return h === 'source url' || h === 'source_url'; });
             const urlIdx = headers.findIndex(function (h) { return h === 'url' || h === 'href'; });
             const titleIdx = headers.findIndex(function (h) { return h === 'title'; });
-            const folderIdx = headers.findIndex(function (h) { return h === 'folder' || h === 'status' || h === 'state'; });
+            const folderIdx = headers.findIndex(function (h) { return h === 'folder' || h === 'status' || h === 'state' || h === 'location'; });
+            const tsIdx = headers.findIndex(function (h) { return h === 'time_added' || h === 'timestamp' || h === 'created' || h === 'saved date' || h === 'saved_at'; });
             for (let i = 1; i < lines.length; i++) {
-              const cols = lines[i].split(',').map(function (c) { return c.trim().replace(/^"|"$/g, ''); });
-              const rawUrl = urlIdx >= 0 ? cols[urlIdx] : cols[0];
+              const cols = parseCsvRow(lines[i]);
               const folder = folderIdx >= 0 ? (cols[folderIdx] || '').toLowerCase() : '';
-              if (folder === 'archive' || folder === 'archived' || folder === 'read') {
+              const leaf = folder.split('/').pop().trim();
+              if (folder === 'archive' || folder === 'archived' || folder === 'read' || folder === 'trash' || leaf === 'archive' || leaf === 'archived' || leaf === 'trash') {
                 skippedArchived += 1;
                 continue;
               }
-              const clean = cleanTrackingUrl(rawUrl || '');
+              let clean = null;
+              const cands = [];
+              if (srcUrlIdx >= 0 && cols[srcUrlIdx]) cands.push(cols[srcUrlIdx]);
+              if (urlIdx >= 0 && cols[urlIdx]) cands.push(cols[urlIdx]);
+              if (cands.length === 0 && cols[0]) cands.push(cols[0]);
+              for (let k = 0; k < cands.length; k++) {
+                const cc = cleanTrackingUrl(cands[k] || '');
+                if (cc) {
+                  const host = new URL(cc).hostname.toLowerCase();
+                  if (host !== 'readwise.io' && !host.endsWith('.readwise.io')) {
+                    clean = cc;
+                    break;
+                  }
+                }
+              }
               if (!clean) {
                 skippedNonHttp += 1;
                 continue;
               }
               const title = (titleIdx >= 0 && cols[titleIdx]) ? cols[titleIdx] : clean;
-              unread.push({ title: title, url: clean, ts: 0 });
+              const ts = tsIdx >= 0 ? parseFlexibleTimestamp(cols[tsIdx]) : 0;
+              unread.push({ title: title, url: clean, ts: ts });
             }
           }
         }

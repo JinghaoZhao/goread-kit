@@ -33,8 +33,8 @@ pipx install git+https://github.com/JinghaoZhao/goread-kit.git
 
 ## Included Tools
 
-### 1. `cli/goread_migrate_cli.py` — Mozilla Pocket / Instapaper / Readwise Archive & OPML Migrator
-Cleanly migrates local exports from **Mozilla Pocket** (`ril_export.html` or CSV), **Instapaper** CSV, **Readwise Reader** CSV, or **Safari / Chrome Bookmarks HTML**:
+### 1. `cli/goread_migrate_cli.py` — Mozilla Pocket / Omnivore / Instapaper / Raindrop.io / Readwise Archive & OPML Migrator (`v0.1.4+`)
+Cleanly migrates local exports from **Mozilla Pocket** (`ril_export.html` or CSV), **Omnivore** (`metadata_*.json` or direct `.zip` export bundles), **Instapaper** CSV, **Raindrop.io** CSV, **Readwise Reader** CSV, or **Safari / Chrome Bookmarks HTML**:
 - Strips tracking query parameters (`utm_*`, `fbclid`, `gclid`, `msclkid`, `mc_eid`, etc.) and normalizes canonical HTTP(S) URLs.
 - Filters out already-archived/read items while preserving unread articles in small, digestible batches (default `--limit 10` so you actually read what you import instead of recreating a 2,000-tab graveyard).
 - Infers candidate Substack / Medium / blog RSS feeds and emits a clean **OPML 2.0** file, plus an optional portable **Markdown reading queue (`--markdown-out`)** directly openable in GoRead (`iOS` & `Android`) or Obsidian.
@@ -127,7 +127,7 @@ For readers comparing **iOS read-it-later apps**, **Mozilla Pocket alternatives*
 ## 中文简介与选型参考
 
 `goread-kit` 是围绕原文优先双语稍后读应用 **[GoRead](https://goread.madvincent.app/#preview)**（`v1.1`：`iOS / iPadOS 18.0+` 国际区 App Store 在架；安卓 `Android 8.0+` 官方签名 APK 与 Obtainium 自动更新源已上线 [`JinghaoZhao/goread-android-releases`](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1)，Google Play 商店页尚未上架）开源的零依赖本地配套工具集（仅使用 Python 3 标准库、零联网请求、MIT 协议；完整中文选型对比、Pocket 停服替代与离线双语直导 Obsidian 指南见 [`docs/zh-ios-bilingual-read-later-comparison.md`](docs/zh-ios-bilingual-read-later-comparison.md)，英文对比见 [`docs/ios-bilingual-read-later-comparison.md`](docs/ios-bilingual-read-later-comparison.md)）：
-1. **`goread_migrate_cli.py`**：将 Mozilla Pocket / Instapaper / Readwise Reader / 浏览器书签导出文件在本地去重、剥离追踪参数，生成精简待读批次与 OPML 订阅源；
+1. **`goread_migrate_cli.py`**：将 Mozilla Pocket / Omnivore（支持 `.zip` 或 `metadata_*.json`）/ Instapaper / Raindrop.io / Readwise Reader / 浏览器书签导出文件在本地去重、剥离追踪参数，生成精简待读批次与 OPML 订阅源；
 2. **`goread_vault_cli.py`**：解析导出到 Obsidian 的中英双语高亮与段落批注，一键生成 **Anki 四列制表符记忆卡 TSV**；
 3. **`goread_feed_preflight_cli.py`**：飞行模式前静态体检 RSS / Atom / JSON Feed 订阅源是全文输出还是截断摘要，并支持离线从博客 HTML 提取隐藏订阅源；
 4. **`goread_backup_cli.py`**：离线校验 GoRead `.goreadbackup`（`library.json`）备份包的 SHA-256 完整性，并随时解包为纯文本 Markdown（保留每篇独立阅读模式与双语高亮）与标准 OPML 订阅文件；
