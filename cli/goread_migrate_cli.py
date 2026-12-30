@@ -3,7 +3,9 @@
 
 Parses local exports from Instapaper CSV, Readwise Reader CSV, legacy Pocket CSV
 or ril_export.html archives, Omnivore metadata_*.json (or Omnivore .zip export
-bundles), Raindrop.io CSV, and Netscape Bookmarks HTML (Safari / Chrome),
+bundles), GoodLinks JSON, Wallabag v2 JSON, Apple Safari Bookmarks.plist
+(binary or XML plist, isolating com.apple.ReadingList unread items),
+Raindrop.io CSV, and Netscape Bookmarks HTML (Safari / Chrome),
 normalizes URLs using the exact same rules as GoRead's URLValidation.swift, and
 emits:
   1) A small, deduplicated batch of candidate HTTP(S) article URLs (default
@@ -26,6 +28,7 @@ import datetime
 import html.parser
 import json
 import os
+import plistlib
 import re
 import sys
 import urllib.parse
@@ -158,17 +161,26 @@ def xml_escape(value: str) -> str:
     )
 
 
-def _parse_timestamp(raw: str | None) -> int:
-    s = (raw or "").strip()
+def _parse_timestamp(raw: str | int | float | datetime.datetime | None) -> int:
+    if raw is None or isinstance(raw, bool):
+        return 0
+    if isinstance(raw, datetime.datetime):
+        dt = raw if raw.tzinfo is not None else raw.replace(tzinfo=datetime.timezone.utc)
+        return max(0, int(dt.timestamp()))
+    if isinstance(raw, (int, float)):
+        return max(0, int(raw)) if raw > 0 else 0
+    s = str(raw).strip()
     if not s:
         return 0
-    if s.isdigit():
-        return int(s)
+    if re.fullmatch(r"\d+(?:\.\d+)?", s):
+        val = int(float(s))
+        return val if val > 0 else 0
+    norm_iso = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", s.replace("Z", "+00:00"))
     try:
-        dt = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        dt = datetime.datetime.fromisoformat(norm_iso)
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=datetime.timezone.utc)
-        return int(dt.timestamp())
+        return max(0, int(dt.timestamp()))
     except ValueError:
         return 0
 
@@ -242,18 +254,43 @@ def detect_format(text: str, explicit_format: str = "auto") -> str:
         return explicit_format
     head = text[:4096].lstrip()
     lower_head = head.lower()
+    if "<plist" in lower_head or "<!doctype plist" in lower_head:
+        return "safari_reading_list_plist"
     if head.startswith("[") or head.startswith("{"):
         try:
             parsed = json.loads(text)
-            items = parsed if isinstance(parsed, list) else (parsed.get("items") if isinstance(parsed, dict) else None)
+            if isinstance(parsed, dict) and parsed.get("_goread_plist_kind") == "safari_reading_list":
+                return "safari_reading_list_plist"
+            if isinstance(parsed, list):
+                items = parsed
+            elif isinstance(parsed, dict):
+                for key in ("items", "links", "entries"):
+                    if isinstance(parsed.get(key), list):
+                        items = parsed[key]
+                        break
+                else:
+                    items = None
+            else:
+                items = None
             if isinstance(items, list):
                 if not items:
+                    if isinstance(parsed, dict) and "links" in parsed:
+                        return "goodlinks_json"
+                    if isinstance(parsed, dict) and "entries" in parsed:
+                        return "wallabag_json"
                     return "omnivore_json"
                 first = items[0]
-                if isinstance(first, dict) and any(
-                    k in first for k in ("savedAt", "originalArticleUrl", "slug", "state", "url")
-                ):
-                    return "omnivore_json"
+                if isinstance(first, dict):
+                    if any(k in first for k in ("readAt", "addedAt")):
+                        return "goodlinks_json"
+                    if any(k in first for k in ("is_archived", "http_status", "domain_name")) or (
+                        "created_at" in first and "is_starred" in first
+                    ):
+                        return "wallabag_json"
+                    if any(
+                        k in first for k in ("savedAt", "originalArticleUrl", "slug", "state", "url")
+                    ):
+                        return "omnivore_json"
         except ValueError:
             pass
     if "<html" in lower_head or "<!doctype" in lower_head or "<a " in lower_head:
@@ -328,8 +365,155 @@ def _parse_omnivore_items(items: list[dict], start_order: int = 0) -> tuple[list
     return entries, skipped_non_http
 
 
+def _parse_goodlinks_items(items: list[dict], start_order: int = 0) -> tuple[list[SavedEntry], int]:
+    entries: list[SavedEntry] = []
+    skipped_non_http = 0
+    for offset, item in enumerate(items):
+        if not isinstance(item, dict):
+            continue
+        raw_url = str(item.get("url") or "").strip()
+        canon = canonicalize_web_url(raw_url)
+        if not canon:
+            if raw_url:
+                skipped_non_http += 1
+            continue
+        read_at_raw = item.get("readAt")
+        read_ts = _parse_timestamp(read_at_raw)
+        is_archived = bool(read_ts > 0) or bool(item.get("archived"))
+        ts = _parse_timestamp(item.get("addedAt") or item.get("createdAt"))
+        title = str(item.get("title") or "").strip() or urllib.parse.urlsplit(canon).hostname or canon
+        entries.append(
+            SavedEntry(
+                url=canon,
+                title=title,
+                is_archived=is_archived,
+                timestamp=ts,
+                order_index=start_order + offset,
+            )
+        )
+    return entries, skipped_non_http
+
+
+def _parse_wallabag_items(items: list[dict], start_order: int = 0) -> tuple[list[SavedEntry], int]:
+    entries: list[SavedEntry] = []
+    skipped_non_http = 0
+    for offset, item in enumerate(items):
+        if not isinstance(item, dict):
+            continue
+        raw_url = str(item.get("given_url") or item.get("url") or "").strip()
+        canon = canonicalize_web_url(raw_url)
+        if not canon:
+            if raw_url:
+                skipped_non_http += 1
+            continue
+        arch_val = item.get("is_archived")
+        is_archived = arch_val in (1, True, "1", "true", "True")
+        ts = _parse_timestamp(item.get("created_at") or item.get("updated_at"))
+        title = str(item.get("title") or "").strip() or urllib.parse.urlsplit(canon).hostname or canon
+        entries.append(
+            SavedEntry(
+                url=canon,
+                title=title,
+                is_archived=is_archived,
+                timestamp=ts,
+                order_index=start_order + offset,
+            )
+        )
+    return entries, skipped_non_http
+
+
+def _extract_safari_reading_list_records(plist_root: object) -> list[dict]:
+    """Extract normalized records from a parsed Safari Bookmarks.plist tree."""
+    if not isinstance(plist_root, dict):
+        return []
+
+    def _find_reading_list_node(node: object) -> dict | None:
+        if not isinstance(node, dict):
+            return None
+        if node.get("Title") == "com.apple.ReadingList" and isinstance(node.get("Children"), list):
+            return node
+        for child in node.get("Children") or []:
+            found = _find_reading_list_node(child)
+            if found is not None:
+                return found
+        return None
+
+    rl_node = _find_reading_list_node(plist_root)
+    records: list[dict] = []
+
+    def _collect_leaves(node: object, inside_reading_list: bool) -> None:
+        if not isinstance(node, dict):
+            return
+        btype = node.get("WebBookmarkType")
+        if btype == "WebBookmarkTypeLeaf" or "URLString" in node:
+            raw_url = str(node.get("URLString") or "").strip()
+            uri_dict = node.get("URIDictionary") if isinstance(node.get("URIDictionary"), dict) else {}
+            non_sync = (
+                node.get("ReadingListNonSync")
+                if isinstance(node.get("ReadingListNonSync"), dict)
+                else {}
+            )
+            rl_meta = node.get("ReadingList") if isinstance(node.get("ReadingList"), dict) else {}
+            title = (
+                str(uri_dict.get("title") or non_sync.get("Title") or node.get("Title") or "").strip()
+            )
+            added_ts = _parse_timestamp(rl_meta.get("DateAdded"))
+            viewed_raw = rl_meta.get("DateLastViewed")
+            is_viewed = bool(inside_reading_list and viewed_raw is not None and _parse_timestamp(viewed_raw) > 0)
+            records.append(
+                {
+                    "url": raw_url,
+                    "title": title,
+                    "timestamp": added_ts,
+                    "is_archived": is_viewed,
+                }
+            )
+            return
+        for child in node.get("Children") or []:
+            _collect_leaves(child, inside_reading_list)
+
+    if rl_node is not None:
+        _collect_leaves(rl_node, inside_reading_list=True)
+    else:
+        _collect_leaves(plist_root, inside_reading_list=False)
+    return records
+
+
+def _parse_safari_plist_entries(text: str) -> tuple[list[SavedEntry], int]:
+    stripped = text.lstrip()
+    if stripped.startswith("{"):
+        wrapper = json.loads(stripped)
+        records = wrapper.get("items") or []
+    else:
+        plist_root = plistlib.loads(text.encode("utf-8"))
+        records = _extract_safari_reading_list_records(plist_root)
+
+    entries: list[SavedEntry] = []
+    skipped_non_http = 0
+    for idx, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        raw_url = str(rec.get("url") or "").strip()
+        canon = canonicalize_web_url(raw_url)
+        if not canon:
+            if raw_url:
+                skipped_non_http += 1
+            continue
+        title = str(rec.get("title") or "").strip() or urllib.parse.urlsplit(canon).hostname or canon
+        entries.append(
+            SavedEntry(
+                url=canon,
+                title=title,
+                is_archived=bool(rec.get("is_archived")),
+                timestamp=_parse_timestamp(rec.get("timestamp")),
+                order_index=idx,
+            )
+        )
+    return entries, skipped_non_http
+
+
 def load_export_text(path: str) -> tuple[str, str | None]:
-    """Load plain text export, or merge metadata*.json files inside an Omnivore .zip export."""
+    """Load plain text export, binary/XML Safari Bookmarks.plist, or Omnivore .zip export."""
     if zipfile.is_zipfile(path):
         merged_items: list[dict] = []
         with zipfile.ZipFile(path, "r") as zf:
@@ -352,11 +536,48 @@ def load_export_text(path: str) -> tuple[str, str | None]:
                 elif isinstance(parsed, dict) and isinstance(parsed.get("items"), list):
                     merged_items.extend(x for x in parsed["items"] if isinstance(x, dict))
         return json.dumps(merged_items, ensure_ascii=False), "omnivore_json"
+
+    with open(path, "rb") as bf:
+        head_bytes = bf.read(64)
+        bf.seek(0)
+        is_binary_plist = head_bytes.startswith(b"bplist00")
+        is_xml_plist = path.lower().endswith(".plist") or b"<plist" in head_bytes.lower()
+        if is_binary_plist or is_xml_plist:
+            plist_root = plistlib.load(bf)
+            records = _extract_safari_reading_list_records(plist_root)
+            wrapped = {"_goread_plist_kind": "safari_reading_list", "items": records}
+            return json.dumps(wrapped, ensure_ascii=False), "safari_reading_list_plist"
+
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         return f.read(), None
 
 
 def parse_entries(text: str, fmt: str) -> tuple[list[SavedEntry], int]:
+    if fmt == "safari_reading_list_plist":
+        return _parse_safari_plist_entries(text)
+
+    if fmt == "goodlinks_json":
+        parsed = json.loads(text)
+        items = (
+            parsed
+            if isinstance(parsed, list)
+            else (parsed.get("links") or parsed.get("items") or [])
+        )
+        if not isinstance(items, list):
+            raise ValueError("Invalid GoodLinks JSON export: expected array of link objects.")
+        return _parse_goodlinks_items(items)
+
+    if fmt == "wallabag_json":
+        parsed = json.loads(text)
+        items = (
+            parsed
+            if isinstance(parsed, list)
+            else (parsed.get("entries") or parsed.get("items") or [])
+        )
+        if not isinstance(items, list):
+            raise ValueError("Invalid Wallabag JSON export: expected array of entry objects.")
+        return _parse_wallabag_items(items)
+
     if fmt == "omnivore_json":
         parsed = json.loads(text)
         items = parsed if isinstance(parsed, list) else (parsed.get("items") or [])
@@ -668,6 +889,9 @@ def main() -> int:
             "pocket_html",
             "readwise_csv",
             "omnivore_json",
+            "goodlinks_json",
+            "wallabag_json",
+            "safari_reading_list_plist",
             "raindrop_csv",
             "bookmarks_html",
         ],

@@ -692,7 +692,7 @@
             Feed discovery &amp; preflight
           </button>
           <button type="button" role="tab" id="tab-migrate" aria-selected="false" aria-controls="workbench-panel">
-            Pocket &amp; Omnivore migrator
+            Read-later migrator
           </button>
           <button type="button" role="tab" id="tab-vault" aria-selected="false" aria-controls="workbench-panel">
             Obsidian to Anki TSV
@@ -709,6 +709,8 @@
             <option value="rss_mixed">RSS 2.0 feed (full text vs teaser items)</option>
             <option value="pocket_html">Mozilla Pocket HTML export (unread batch)</option>
             <option value="omnivore_json">Omnivore JSON export (metadata_*.json)</option>
+            <option value="goodlinks_json">GoodLinks JSON export (links.json)</option>
+            <option value="safari_plist">Safari Reading List XML (Bookmarks.plist)</option>
             <option value="obsidian_md">GoRead Obsidian bilingual highlights (.md)</option>
             <option value="goread_backup">GoRead library.json backup (SHA-256 envelope)</option>
           </select>
@@ -721,7 +723,7 @@
             <h2 class="pane-title" id="input-heading">Saved HTML page, RSS/Atom XML, or JSON Feed</h2>
             <label class="file-label">
               Choose local file
-              <input type="file" id="file-picker" accept=".html,.htm,.xml,.rss,.atom,.json,.opml,.csv,.md,.txt">
+              <input type="file" id="file-picker" accept=".html,.htm,.xml,.rss,.atom,.json,.opml,.csv,.md,.txt,.plist">
             </label>
           </div>
 
@@ -1078,6 +1080,68 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
             }
           ], null, 2)
         },
+        goodlinks_json: {
+          mode: 'migrate',
+          baseUrl: '',
+          content: JSON.stringify([
+            {
+              id: 'gl-201',
+              url: 'https://stratechery.substack.com/p/ai-inference-margins?utm_source=goodlinks',
+              title: 'Inference margins and enterprise cloud depreciation',
+              addedAt: 1766952000.4,
+              readAt: 0,
+              starred: true,
+              tags: ['ai', 'finance']
+            },
+            {
+              id: 'gl-202',
+              url: 'https://simonwillison.net/2026/Dec/28/agent-loops/?fbclid=gl123',
+              title: 'Verification loops for coding agents',
+              addedAt: 1766910000.0,
+              readAt: null,
+              starred: false,
+              tags: ['agents']
+            },
+            {
+              id: 'gl-203',
+              url: 'https://example.com/already-read-in-goodlinks',
+              title: 'Finished GoodLinks article',
+              addedAt: 1765000000.0,
+              readAt: 1765100000.8,
+              starred: false
+            }
+          ], null, 2)
+        },
+        safari_plist: {
+          mode: 'migrate',
+          baseUrl: '',
+          content: [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+            '<plist version="1.0"><dict>',
+            '  <key>Children</key><array>',
+            '    <dict>',
+            '      <key>Title</key><string>com.apple.ReadingList</string>',
+            '      <key>WebBookmarkType</key><string>WebBookmarkTypeList</string>',
+            '      <key>Children</key><array>',
+            '        <dict>',
+            '          <key>URLString</key><string>https://notes.substack.com/p/offline-apple-translation?utm_source=safari</string>',
+            '          <key>WebBookmarkType</key><string>WebBookmarkTypeLeaf</string>',
+            '          <key>URIDictionary</key><dict><key>title</key><string>Reading foreign Substack essays offline on flights</string></dict>',
+            '          <key>ReadingList</key><dict><key>DateAdded</key><date>2026-12-28T18:30:00Z</date></dict>',
+            '        </dict>',
+            '        <dict>',
+            '          <key>URLString</key><string>https://example.com/already-viewed-safari-item</string>',
+            '          <key>WebBookmarkType</key><string>WebBookmarkTypeLeaf</string>',
+            '          <key>URIDictionary</key><dict><key>title</key><string>Already opened Reading List item</string></dict>',
+            '          <key>ReadingList</key><dict><key>DateAdded</key><date>2026-12-10T09:00:00Z</date><key>DateLastViewed</key><date>2026-12-11T10:00:00Z</date></dict>',
+            '        </dict>',
+            '      </array>',
+            '    </dict>',
+            '  </array>',
+            '</dict></plist>'
+          ].join('\n')
+        },
         obsidian_md: {
           mode: 'vault',
           baseUrl: '',
@@ -1278,7 +1342,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
         if (isFeed) {
           inputHeading.textContent = 'Saved HTML page, RSS/Atom XML, or JSON Feed';
         } else if (isMigrate) {
-          inputHeading.textContent = 'Mozilla Pocket HTML/CSV, Instapaper CSV, or Readwise CSV';
+          inputHeading.textContent = 'Pocket, Omnivore, GoodLinks, Safari Reading List, Wallabag, Instapaper, or Readwise export';
         } else if (isVault) {
           inputHeading.textContent = 'GoRead exported Obsidian Markdown (.md)';
         } else {
@@ -1556,11 +1620,79 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
       }
 
       function parseFlexibleTimestamp(raw) {
+        if (raw === null || raw === undefined || typeof raw === 'boolean') return 0;
+        if (typeof raw === 'number') return raw > 0 ? Math.floor(raw) : 0;
         const s = String(raw || '').trim();
         if (!s) return 0;
-        if (/^\d+$/.test(s)) return parseInt(s, 10) || 0;
-        const ms = Date.parse(s);
-        return Number.isNaN(ms) ? 0 : Math.floor(ms / 1000);
+        if (/^\d+(?:\.\d+)?$/.test(s)) {
+          const n = Math.floor(parseFloat(s));
+          return n > 0 ? n : 0;
+        }
+        const norm = s.replace(/([+-]\d{2})(\d{2})$/, '$1:$2');
+        const ms = Date.parse(norm);
+        return Number.isNaN(ms) ? 0 : Math.max(0, Math.floor(ms / 1000));
+      }
+
+      function parsePlistElement(el) {
+        if (!el || !el.tagName) return null;
+        const tag = el.tagName.toLowerCase();
+        if (tag === 'string' || tag === 'date') return el.textContent || '';
+        if (tag === 'integer' || tag === 'real') return parseFloat(el.textContent || '0') || 0;
+        if (tag === 'true') return true;
+        if (tag === 'false') return false;
+        if (tag === 'array') {
+          return Array.from(el.children).map(parsePlistElement);
+        }
+        if (tag === 'dict') {
+          const obj = {};
+          const kids = Array.from(el.children);
+          for (let i = 0; i < kids.length; i += 2) {
+            if (kids[i] && kids[i].tagName.toLowerCase() === 'key' && kids[i + 1]) {
+              obj[kids[i].textContent || ''] = parsePlistElement(kids[i + 1]);
+            }
+          }
+          return obj;
+        }
+        return null;
+      }
+
+      function extractSafariPlistLeaves(rootObj) {
+        if (!rootObj || typeof rootObj !== 'object') return [];
+        function findReadingList(node) {
+          if (!node || typeof node !== 'object') return null;
+          if (node.Title === 'com.apple.ReadingList' && Array.isArray(node.Children)) return node;
+          if (Array.isArray(node.Children)) {
+            for (let i = 0; i < node.Children.length; i++) {
+              const found = findReadingList(node.Children[i]);
+              if (found) return found;
+            }
+          }
+          return null;
+        }
+        const rlNode = findReadingList(rootObj);
+        const out = [];
+        function walk(node, inRl) {
+          if (!node || typeof node !== 'object') return;
+          if (node.WebBookmarkType === 'WebBookmarkTypeLeaf' || typeof node.URLString === 'string') {
+            const uriDict = (node.URIDictionary && typeof node.URIDictionary === 'object') ? node.URIDictionary : {};
+            const nonSync = (node.ReadingListNonSync && typeof node.ReadingListNonSync === 'object') ? node.ReadingListNonSync : {};
+            const rl = (node.ReadingList && typeof node.ReadingList === 'object') ? node.ReadingList : {};
+            const viewedTs = parseFlexibleTimestamp(rl.DateLastViewed);
+            out.push({
+              url: String(node.URLString || ''),
+              title: String(uriDict.title || nonSync.Title || node.Title || ''),
+              ts: parseFlexibleTimestamp(rl.DateAdded),
+              archived: Boolean(inRl && rl.DateLastViewed && viewedTs > 0)
+            });
+            return;
+          }
+          if (Array.isArray(node.Children)) {
+            node.Children.forEach(function (c) { walk(c, inRl); });
+          }
+        }
+        if (rlNode) walk(rlNode, true);
+        else walk(rootObj, false);
+        return out;
       }
 
       function analyzeMigrateInput(text) {
@@ -1570,8 +1702,17 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
           m1Val.textContent = '0';
           m2Val.textContent = '0';
           m3Val.textContent = '0';
-          boundaryBanner.textContent = 'Drop a local Pocket HTML/CSV, Omnivore metadata_*.json, Instapaper CSV, Raindrop.io CSV, or Readwise CSV export.';
+          boundaryBanner.textContent = 'Drop a local Pocket HTML/CSV, Omnivore JSON, GoodLinks JSON, Safari XML Bookmarks.plist, Wallabag JSON, Instapaper CSV, Raindrop.io CSV, or Readwise CSV export.';
           renderEmpty('No bookmarks loaded.');
+          return;
+        }
+
+        if (trimmed.startsWith('bplist00')) {
+          m1Val.textContent = 'Binary plist';
+          m2Val.textContent = '0';
+          m3Val.textContent = '0';
+          boundaryBanner.textContent = 'macOS binary Bookmarks.plist detected. Run goread-migrate --input ~/Library/Safari/Bookmarks.plist directly (native binary plist support), or convert via plutil -convert xml1 -o Bookmarks-xml.plist ~/Library/Safari/Bookmarks.plist.';
+          renderEmpty('Binary Safari Bookmarks.plist requires local Python stdlib plistlib or plutil xml1 conversion.');
           return;
         }
 
@@ -1579,12 +1720,66 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
         let skippedNonHttp = 0;
         let skippedArchived = 0;
 
-        if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        if (/<!doctype\s+plist|<plist[\s>]/i.test(trimmed)) {
+          const xdoc = new DOMParser().parseFromString(trimmed, 'application/xml');
+          const rootEl = xdoc.querySelector('plist > dict');
+          const leaves = extractSafariPlistLeaves(parsePlistElement(rootEl));
+          leaves.forEach(function (lf) {
+            if (lf.archived) {
+              skippedArchived += 1;
+              return;
+            }
+            const clean = cleanTrackingUrl(lf.url);
+            if (!clean) {
+              if (lf.url) skippedNonHttp += 1;
+              return;
+            }
+            unread.push({ title: (lf.title || clean).trim(), url: clean, ts: lf.ts });
+          });
+        } else if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
           try {
             const parsed = JSON.parse(trimmed);
-            const items = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : []);
+            const items = Array.isArray(parsed)
+              ? parsed
+              : (parsed && (Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed.links) ? parsed.links : (Array.isArray(parsed.entries) ? parsed.entries : []))));
             items.forEach(function (it) {
               if (!it || typeof it !== 'object') return;
+              const isGoodLinks = ('readAt' in it) || ('addedAt' in it);
+              const isWallabag = ('is_archived' in it) || ('http_status' in it) || ('domain_name' in it);
+              if (isGoodLinks) {
+                if (parseFlexibleTimestamp(it.readAt) > 0 || it.archived) {
+                  skippedArchived += 1;
+                  return;
+                }
+                const cleanGl = cleanTrackingUrl(String(it.url || ''));
+                if (!cleanGl) {
+                  if (it.url) skippedNonHttp += 1;
+                  return;
+                }
+                unread.push({
+                  title: String(it.title || cleanGl).trim(),
+                  url: cleanGl,
+                  ts: parseFlexibleTimestamp(it.addedAt || it.createdAt)
+                });
+                return;
+              }
+              if (isWallabag) {
+                if (it.is_archived === 1 || it.is_archived === true || it.is_archived === '1') {
+                  skippedArchived += 1;
+                  return;
+                }
+                const cleanWb = cleanTrackingUrl(String(it.given_url || it.url || ''));
+                if (!cleanWb) {
+                  if (it.given_url || it.url) skippedNonHttp += 1;
+                  return;
+                }
+                unread.push({
+                  title: String(it.title || cleanWb).trim(),
+                  url: cleanWb,
+                  ts: parseFlexibleTimestamp(it.created_at || it.updated_at)
+                });
+                return;
+              }
               const state = String(it.state || 'Active').toLowerCase();
               const labels = Array.isArray(it.labels) ? it.labels.map(function (l) { return String((l && l.name) || l || '').toLowerCase(); }) : [];
               if (state === 'archived' || state === 'archive' || state === 'deleted' || labels.indexOf('archived') !== -1 || it.archivedAt) {

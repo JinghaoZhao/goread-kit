@@ -301,6 +301,157 @@ class GoReadMigrateCliTests(unittest.TestCase):
         )
         self.assertEqual(r_rd["selected_entries"][1].title, "Compilers, Part 1: SSA")
 
+    def test_goodlinks_json_wallabag_json_and_safari_reading_list_plist(self) -> None:
+        import datetime as _dt
+        import json as _json
+        import os
+        import plistlib as _plistlib
+        import tempfile
+
+        goodlinks_payload = _json.dumps(
+            [
+                {
+                    "id": "gl-1",
+                    "url": "https://stratechery.substack.com/p/inference-margins?utm_source=goodlinks",
+                    "title": "Inference Margins in 2027",
+                    "addedAt": 1766952000.75,
+                    "readAt": 0,
+                    "starred": True,
+                },
+                {
+                    "id": "gl-2",
+                    "url": "https://example.com/already-read-gl",
+                    "title": "Already Read in GoodLinks",
+                    "addedAt": 1766960000.0,
+                    "readAt": 1766963600.25,
+                },
+                {
+                    "id": "gl-3",
+                    "url": "https://simonwillison.net/2026/Dec/29/verification/?fbclid=xyz",
+                    "title": "Agent Verification Loops",
+                    "addedAt": 1766970000.0,
+                    "readAt": None,
+                },
+            ]
+        )
+        r_gl = process_migration(goodlinks_payload, fmt="auto", include_archived=False, limit=10)
+        self.assertEqual(r_gl["detected_format"], "goodlinks_json")
+        self.assertEqual(
+            [e.url for e in r_gl["selected_entries"]],
+            [
+                "https://simonwillison.net/2026/Dec/29/verification/",
+                "https://stratechery.substack.com/p/inference-margins",
+            ],
+        )
+        self.assertEqual(
+            r_gl["candidate_inferred_feeds"][0].feed_url,
+            "https://stratechery.substack.com/feed",
+        )
+
+        wallabag_payload = _json.dumps(
+            [
+                {
+                    "url": "https://dynomight.net/feed-readers/?utm_medium=wallabag",
+                    "title": "Why people don't use RSS readers",
+                    "is_archived": 0,
+                    "is_starred": 1,
+                    "created_at": "2026-12-28T11:20:00+0000",
+                },
+                {
+                    "url": "https://example.com/wallabag-done",
+                    "title": "Archived Wallabag Item",
+                    "is_archived": 1,
+                    "is_starred": 0,
+                    "created_at": "2026-12-29T09:00:00+0000",
+                },
+            ]
+        )
+        r_wb = process_migration(wallabag_payload, fmt="auto", include_archived=False, limit=10)
+        self.assertEqual(r_wb["detected_format"], "wallabag_json")
+        self.assertEqual(
+            [e.url for e in r_wb["selected_entries"]],
+            ["https://dynomight.net/feed-readers/"],
+        )
+
+        safari_tree = {
+            "WebBookmarkFileVersion": 1,
+            "WebBookmarkType": "WebBookmarkTypeList",
+            "Children": [
+                {
+                    "Title": "BookmarksBar",
+                    "WebBookmarkType": "WebBookmarkTypeList",
+                    "Children": [
+                        {
+                            "URLString": "https://news.ycombinator.com/",
+                            "WebBookmarkType": "WebBookmarkTypeLeaf",
+                            "URIDictionary": {"title": "Hacker News Bar"},
+                        }
+                    ],
+                },
+                {
+                    "Title": "com.apple.ReadingList",
+                    "WebBookmarkType": "WebBookmarkTypeList",
+                    "Children": [
+                        {
+                            "URLString": "https://notes.substack.com/p/airplane-bilingual?utm_source=safari",
+                            "WebBookmarkType": "WebBookmarkTypeLeaf",
+                            "URIDictionary": {"title": "Airplane Bilingual Reading"},
+                            "ReadingList": {
+                                "DateAdded": _dt.datetime(2026, 12, 27, 15, 0)
+                            },
+                        },
+                        {
+                            "URLString": "https://example.com/already-viewed-rl",
+                            "WebBookmarkType": "WebBookmarkTypeLeaf",
+                            "URIDictionary": {"title": "Viewed Safari Item"},
+                            "ReadingList": {
+                                "DateAdded": _dt.datetime(2026, 12, 28, 10, 0),
+                                "DateLastViewed": _dt.datetime(2026, 12, 28, 12, 0),
+                            },
+                        },
+                        {
+                            "URLString": "https://blog.example.org/freshest-unread?gclid=123",
+                            "WebBookmarkType": "WebBookmarkTypeLeaf",
+                            "URIDictionary": {"title": "Freshest Unread Safari Essay"},
+                            "ReadingList": {
+                                "DateAdded": _dt.datetime(2026, 12, 29, 8, 30)
+                            },
+                        },
+                    ],
+                },
+            ],
+        }
+
+        xml_plist_str = _plistlib.dumps(safari_tree, fmt=_plistlib.FMT_XML).decode("utf-8")
+        r_xml = process_migration(xml_plist_str, fmt="auto", include_archived=False, limit=10)
+        self.assertEqual(r_xml["detected_format"], "safari_reading_list_plist")
+        self.assertEqual(
+            [e.url for e in r_xml["selected_entries"]],
+            [
+                "https://blog.example.org/freshest-unread",
+                "https://notes.substack.com/p/airplane-bilingual",
+            ],
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bplist_path = os.path.join(tmpdir, "Bookmarks.plist")
+            with open(bplist_path, "wb") as bf:
+                _plistlib.dump(safari_tree, bf, fmt=_plistlib.FMT_BINARY)
+            loaded_txt, forced_fmt = load_export_text(bplist_path)
+            self.assertEqual(forced_fmt, "safari_reading_list_plist")
+            r_bin = process_migration(loaded_txt, fmt=forced_fmt or "auto", include_archived=False, limit=10)
+            self.assertEqual(
+                [e.url for e in r_bin["selected_entries"]],
+                [
+                    "https://blog.example.org/freshest-unread",
+                    "https://notes.substack.com/p/airplane-bilingual",
+                ],
+            )
+            self.assertEqual(
+                r_bin["candidate_inferred_feeds"][0].feed_url,
+                "https://notes.substack.com/feed",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

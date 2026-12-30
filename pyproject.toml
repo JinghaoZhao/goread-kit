@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "goread-kit"
-version = "0.1.4"
-description = "Zero-dependency local-first CLI toolkit for bilingual read-later migration (Pocket/Omnivore/Instapaper/Raindrop/Readwise), RSS/JSON Feed offline preflight, Obsidian-to-Anki export, and GoRead .goreadbackup SHA-256 verification/unpacking."
+version = "0.1.5"
+description = "Zero-dependency local-first CLI toolkit for bilingual read-later migration (Pocket/Omnivore/GoodLinks/Safari Reading List/Wallabag/Instapaper/Raindrop/Readwise), RSS/JSON Feed offline preflight, Obsidian-to-Anki export, and GoRead .goreadbackup SHA-256 verification/unpacking."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"

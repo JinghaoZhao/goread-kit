@@ -33,8 +33,8 @@ pipx install git+https://github.com/JinghaoZhao/goread-kit.git
 
 ## Included Tools
 
-### 1. `cli/goread_migrate_cli.py` — Mozilla Pocket / Omnivore / Instapaper / Raindrop.io / Readwise Archive & OPML Migrator (`v0.1.4+`)
-Cleanly migrates local exports from **Mozilla Pocket** (`ril_export.html` or CSV), **Omnivore** (`metadata_*.json` or direct `.zip` export bundles), **Instapaper** CSV, **Raindrop.io** CSV, **Readwise Reader** CSV, or **Safari / Chrome Bookmarks HTML**:
+### 1. `cli/goread_migrate_cli.py` — Mozilla Pocket / Omnivore / GoodLinks / Safari Reading List / Wallabag / Instapaper / Raindrop.io / Readwise Migrator (`v0.1.5+`)
+Cleanly migrates local exports from **Mozilla Pocket** (`ril_export.html` or CSV), **Omnivore** (`metadata_*.json` or direct `.zip` export bundles), **GoodLinks** JSON (`links.json`), **Apple Safari Reading List** (`Bookmarks.plist`, both binary `bplist00` and XML plist via Python stdlib `plistlib`, filtering out already-viewed `DateLastViewed` items), **Wallabag v2** JSON, **Instapaper** CSV, **Raindrop.io** CSV, **Readwise Reader** CSV, or **Safari / Chrome Bookmarks HTML**:
 - Strips tracking query parameters (`utm_*`, `fbclid`, `gclid`, `msclkid`, `mc_eid`, etc.) and normalizes canonical HTTP(S) URLs.
 - Filters out already-archived/read items while preserving unread articles in small, digestible batches (default `--limit 10` so you actually read what you import instead of recreating a 2,000-tab graveyard).
 - Infers candidate Substack / Medium / blog RSS feeds and emits a clean **OPML 2.0** file, plus an optional portable **Markdown reading queue (`--markdown-out`)** directly openable in GoRead (`iOS` & `Android`) or Obsidian.
@@ -42,6 +42,8 @@ Cleanly migrates local exports from **Mozilla Pocket** (`ril_export.html` or CSV
 ```bash
 # Privacy-safe aggregate summary (prints counts only, no raw URLs)
 python3 cli/goread_migrate_cli.py --input ~/Downloads/instapaper-export.csv --stats
+python3 cli/goread_migrate_cli.py --input ~/Downloads/GoodLinks-Export.json --stats
+python3 cli/goread_migrate_cli.py --input ~/Library/Safari/Bookmarks.plist --stats
 
 # Export top 15 unread URLs, portable Markdown reading queue, and inferred OPML subscriptions
 python3 cli/goread_migrate_cli.py \
@@ -95,6 +97,7 @@ Standalone SwiftUI + TextKit reference snippet and production architecture write
 - **Pillar 1 (TextKit & Reader State Machine):** *[Designing an Original-First Bilingual Reader on iOS: Per-Article Mode State, Link-Safe Double-Tap, and Honest Feed/TTS Boundaries](https://dev.to/jinghaozhao/designing-an-original-first-bilingual-reader-on-ios-per-article-mode-state-link-safe-double-tap-2l48)* — hit-testing laid-out glyphs so double-tapping a paragraph toggles inline translation **without** intercepting taps on inline hyperlinks or breaking native iOS text selection.
 - **Pillar 2 (On-Device Neural TTS & Core ML):** *[Running On-Device Qwen3-TTS in an iOS Bilingual Reader: Core ML GPU Exclusion, URL Prosody Stripping, and a 300 MB PCM Cache](https://dev.to/jinghaozhao/running-on-device-qwen3-tts-in-an-ios-bilingual-reader-core-ml-gpu-exclusion-url-prosody-4m2m)* — keeping neural speech synthesis responsive on iPhone while skipping code blocks/tables and alternating original + translated paragraphs.
 - **Pillar 3 (Chinese SwiftUI/UIKit Gesture Isolation & Zero-Redirect BYOK Hardening):** *[在 iOS 18+ 构建本地优先双语阅读器的四个客户端细节：UITextView 链接安全双击、RenderSignature 缓存与 BYOK 零重定向加固](https://dev.to/jinghaozhao/zai-ios-18-gou-jian-ben-di-you-xian-shuang-yu-yue-du-qi-de-si-ge-ke-hu-duan-xi-jie-uitextview-lian-jie-an-quan-shuang-ji-rendersignature-huan-cun-yu-byok-ling-zhong-ding-xiang-jia-gu-nh7)* — glyph-bounded `±8pt` link pass-through, `RenderSignature` value-type diffing, and `ephemeral` zero-redirect `URLSession` isolation for custom OpenAI-compatible / Ollama endpoints.
+- **Pillar 4 (SwiftData Zero-Cloud-Account Persistence & SHA-256 Backup Envelopes):** *[Zero-Cloud-Account Persistence in SwiftData: SHA-256 Backup Envelopes, Zombie-State Sanitization, and Open Unpacking](https://dev.to/jinghaozhao/zero-cloud-account-persistence-in-swiftdata-sha-256-backup-envelopes-zombie-state-sanitization-3ekp)* — `ModelContext` stale-snapshot hygiene, `.inProgress` crash-recovery sanitization, Apple 2001 epoch decoding, and open `goread-kit` `.goreadbackup` verification.
 
 ---
 

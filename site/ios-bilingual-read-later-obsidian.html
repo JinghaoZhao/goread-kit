@@ -20,14 +20,14 @@
         "@type": "TechArticle",
         "headline": "iOS Bilingual Read-It-Later Apps: Offline Apple Translation, Commute Audio & Direct Obsidian Export Compared",
         "datePublished": "2026-12-28",
-        "dateModified": "2026-12-28",
+        "dateModified": "2026-12-29",
         "author": {
           "@type": "Person",
           "name": "Jinghao Zhao",
           "url": "https://github.com/JinghaoZhao"
         },
         "url": "https://zhaojinghao.com/goread-kit/ios-bilingual-read-later-obsidian.html",
-        "description": "Engineering and workflow comparison of GoRead v1.1, Readwise Reader, GoodLinks, Instapaper, LaterRead, ReaderPod, and Safari Reading List + Shortcuts for offline bilingual reading and Obsidian export after Mozilla Pocket shut down."
+        "description": "Engineering and workflow comparison of GoRead v1.1, Readwise Reader, GoodLinks, Instapaper, Duoreader, Bilingual Reader Pro, Librai, LaterRead, ReaderPod, and Safari Reading List + Shortcuts for offline bilingual reading and Obsidian export after Mozilla Pocket shut down."
       },
       {
         "@type": "FAQPage",
@@ -54,6 +54,14 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Pick Readwise Reader if you want automatic background cloud sync across desktop web browsers, Kindle highlights, and an official Obsidian cloud plugin under a paid subscription. Pick GoodLinks if you read strictly in one language and want a native macOS desktop client with deep Apple Shortcuts automation under a one-time purchase."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does GoRead differ from parallel bilingual readers like Duoreader, Bilingual Reader Pro, Librai, or ReaderPod on iOS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Duoreader aligns translations sentence-by-sentence in a continuous parallel view, Bilingual Reader Pro reads pasted text excerpts aloud in alternating sentences, and Librai focuses on vocabulary sentences inside books and PDFs. GoRead v1.1 combines an original-first read-it-later and RSS/JSON Feed queue (opening clean source prose first and toggling inline paragraph translation via link-safe double-tap, even offline via Apple On-Device Translation) with code/table-skipping bilingual commute audio and direct YAML + Markdown highlight export to local Obsidian vaults."
             }
           }
         ]
@@ -336,7 +344,7 @@
   <main>
     <h1>iOS read-it-later apps with offline Apple Translation, bilingual commute audio, and direct Obsidian export</h1>
     <p class="muted">
-      Updated December 28, 2026 · Objective architectural boundaries after Mozilla Pocket shut down, written by the author of GoRead and <code>goread-kit</code>.
+      Updated December 29, 2026 · Objective architectural boundaries after Mozilla Pocket and Omnivore shut down, written by the author of GoRead and <code>goread-kit</code>.
     </p>
 
     <p>
@@ -361,7 +369,7 @@
             <th>Readwise Reader</th>
             <th>GoodLinks</th>
             <th>Instapaper</th>
-            <th>LaterRead / ReaderPod</th>
+            <th>Duoreader / Librai / LaterRead / ReaderPod</th>
             <th>Safari Reading List + Shortcuts</th>
           </tr>
         </thead>
@@ -372,7 +380,7 @@
             <td>Monolingual reader; translation runs via cloud Ghostreader prompts rather than tap-per-paragraph</td>
             <td>Clean monolingual reader; relies on iOS text-selection popup menu for translation</td>
             <td>Clean monolingual reader; no inline bilingual paragraph layout</td>
-            <td>Dedicated translation/bilingual readers with side-by-side or translated layout</td>
+            <td>Duoreader aligns sentence-by-sentence parallel text; Librai tracks book/PDF vocabulary sentences; LaterRead &amp; ReaderPod offer translated/bilingual views</td>
             <td>Browser Reader View; full-page Safari translation rather than per-paragraph toggle</td>
           </tr>
           <tr>
@@ -390,7 +398,7 @@
             <td>High-quality cloud monolingual TTS</td>
             <td>System monolingual speech</td>
             <td>Monolingual playlist TTS with background auto-advance</td>
-            <td>ReaderPod includes AI audio narration; LaterRead focuses on visual reading</td>
+            <td>ReaderPod includes AI narration; Bilingual Reader Pro ($0.99) reads pasted text sentence-by-sentence in two languages; Duoreader includes TTS</td>
             <td>System Speak Screen only</td>
           </tr>
           <tr>
@@ -420,6 +428,7 @@
       <li><strong>Choose Readwise Reader</strong> if automatic multi-device cloud sync across a desktop web browser, Kindle highlights, PDFs, and an official background Obsidian sync plugin matters more than zero-account offline Apple Translation.</li>
       <li><strong>Choose GoodLinks</strong> if you read primarily in a single language and want a native macOS desktop app alongside iPhone/iPad under a single upfront purchase.</li>
       <li><strong>Choose Instapaper</strong> if you want a classic account-synced bookmark queue with Kindle digest delivery and simple monolingual audio playlists.</li>
+      <li><strong>Choose Duoreader, Bilingual Reader Pro, or Librai</strong> if you specifically want continuous sentence-by-sentence parallel alignment for imported books (Duoreader), a quick paste-text sentence repeater ($0.99 Bilingual Reader Pro), or book/PDF vocabulary tracking (Librai) without needing RSS/JSON Feed subscriptions or Obsidian Markdown vault export.</li>
       <li><strong>Choose GoRead v1.1</strong> if you want to read foreign technical essays, Substack issues, and RSS/JSON Feeds in their original language first, double-tap only the paragraphs that trip you up (even offline on a flight), listen to alternating bilingual paragraphs on a commute without hearing raw URLs or code blocks read aloud, and export `.md` notes straight into Obsidian without creating an account.</li>
     </ul>
 
@@ -433,9 +442,9 @@
       <li>Pre-download both your source and target language packs in iOS system Translate settings while on Wi-Fi.</li>
     </ul>
 
-    <h2 id="obsidian-anki">Migrating from Pocket and turning Obsidian bilingual highlights into Anki cards</h2>
+    <h2 id="obsidian-anki">Migrating from Pocket, Omnivore, GoodLinks, or Safari Reading List (and Obsidian to Anki)</h2>
     <p>
-      If you have an old Mozilla Pocket <code>ril_export.html</code> archive or an Instapaper CSV, avoid dumping 2,000 stale links into a new app at once. Use the <a href="./#workbench">zero-upload browser workbench</a> (or run <code>uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-migrate</code>) to strip <code>utm_*</code> and <code>fbclid</code> tracking parameters, extract your 10 most recent unread essays as a portable <code>unread-queue.md</code> list, and infer clean Substack/Medium OPML feeds.
+      If you have an old Mozilla Pocket <code>ril_export.html</code> archive, an Omnivore <code>.zip</code> / <code>metadata_*.json</code> bundle, a GoodLinks <code>.json</code> export, a Safari <code>Bookmarks.plist</code> Reading List, a Wallabag JSON file, or an Instapaper / Raindrop.io / Readwise CSV, avoid dumping 2,000 stale links into a new app at once. Use the <a href="./#workbench">zero-upload browser workbench</a> (or run <code>uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-migrate</code>) to isolate genuinely unread items, strip <code>utm_*</code> and <code>fbclid</code> tracking parameters, extract your 10 freshest unread essays as a portable <code>unread-queue.md</code> list, and infer clean Substack/Medium OPML feeds.
     </p>
     <p>
       Once you finish an article and export its Markdown highlights into Obsidian, switch the <a href="./#workbench">workbench</a> to <strong>Obsidian to Anki TSV</strong> (or run <code>goread-vault --anki-tsv</code>) to turn 2-block candidate bilingual highlights and margin notes into a 4-column tab-separated Anki deck with zero cloud intermediaries. And before reinstalling iOS or switching devices, export a self-contained <code>.goreadbackup</code> bundle (which preserves saved articles, per-article <code>readingMode</code>, scroll progress, feeds, highlights, and cached paragraph translations) and verify or unpack its <code>library.json</code> to plain Markdown and OPML anytime in the <strong>Backup verifier &amp; unpacker</strong> tab.

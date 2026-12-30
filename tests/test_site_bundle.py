@@ -44,6 +44,9 @@ class TestSiteBundle(unittest.TestCase):
         self.assertIn("https://goread.madvincent.app/#preview", html)
         self.assertIn("https://apps.apple.com/app/id6845899205", html)
         self.assertIn("https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1", html)
+        self.assertIn("goodlinks_json", html)
+        self.assertIn("safari_plist", html)
+        self.assertIn("com.apple.ReadingList", html)
 
     def test_buyer_guide_page_json_ld_and_honest_boundaries(self) -> None:
         guide_path = SITE_DIR / "ios-bilingual-read-later-obsidian.html"
@@ -56,6 +59,10 @@ class TestSiteBundle(unittest.TestCase):
         self.assertNotIn("goread.madvincent.app/pocket-alternative", guide)
         self.assertIn("Mainland China cn", guide)
         self.assertIn("Google Play not yet live", guide)
+        self.assertIn("Duoreader", guide)
+        self.assertIn("Bilingual Reader Pro", guide)
+        self.assertIn("Librai", guide)
+        self.assertIn("Bookmarks.plist", guide)
         m = re.search(
             r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
             guide,
