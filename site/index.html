@@ -695,7 +695,7 @@
             Read-later migrator
           </button>
           <button type="button" role="tab" id="tab-vault" aria-selected="false" aria-controls="workbench-panel">
-            Obsidian to Anki TSV
+            Obsidian to Anki &amp; MOC
           </button>
           <button type="button" role="tab" id="tab-backup" aria-selected="false" aria-controls="workbench-panel">
             Backup verifier &amp; unpacker
@@ -798,7 +798,7 @@
         <div>
           <h2 id="comp-title">How GoRead v1.1 compares for offline bilingual long-form reading</h2>
           <p class="section-desc" id="comp-desc">
-            Objective feature boundaries across read-it-later, browser translation extensions, and Obsidian clippers. <a href="ios-bilingual-read-later-obsidian.html">Read the full post-Pocket iOS buyer guide</a>.
+            Objective feature boundaries across read-it-later, browser translation extensions, and Obsidian clippers. <a href="ios-bilingual-read-later-obsidian.html">Read the post-Pocket iOS buyer guide</a> · <a href="foreign-language-article-reader-japanese-spanish-ios.html">Japanese &amp; Spanish extensive reading guide</a>.
           </p>
         </div>
         <div class="segmented" role="tablist" aria-label="Comparison table language">
@@ -1937,6 +1937,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
             content: buildOpml('goread-kit inferred feeds', inferredFeeds),
             mime: 'text/x-opml;charset=utf-8'
           };
+          secondaryBtn.textContent = 'Download inferred-feeds.opml';
           secondaryBtn.hidden = false;
           secondaryBtn.disabled = false;
         } else {
@@ -2087,7 +2088,56 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
         };
         primaryBtn.disabled = false;
         primaryBtn.textContent = 'Download goread-anki-cards.tsv';
-        secondaryBtn.hidden = true;
+
+        let metaDomain = '';
+        if (metaUrl) {
+          try {
+            metaDomain = new URL(metaUrl).hostname.toLowerCase().replace(/^www\./, '');
+          } catch (_) {}
+        }
+        const safeWikiTitle = metaTitle.replace(/[\|\]]/g, '/');
+        const mocLines = [
+          '---',
+          'title: "GoRead Bilingual Reading Map"',
+          'total_highlights: ' + exported.length,
+          'distinct_articles: 1',
+          'candidate_bilingual_highlights: ' + exported.filter(function (e) { return e.isCandidate; }).length,
+          'highlights_with_notes: ' + exported.filter(function (e) { return Boolean(e.note); }).length,
+          'tags:',
+          '  - goread',
+          '  - moc',
+          '---',
+          '',
+          '# GoRead Bilingual Reading Map',
+          '',
+          'Generated locally via `goread-kit` (`' + exported.length + '` highlights).',
+          '',
+          '## ' + (metaDomain || 'local-notes'),
+          '',
+          '### [[' + safeWikiTitle + ']]' + (metaUrl ? ' ([Source](' + metaUrl + '))' : ''),
+          ''
+        ];
+        exported.forEach(function (e) {
+          mocLines.push('> [!quote] ' + (e.isCandidate ? 'Candidate Bilingual' : 'Excerpt'));
+          mocLines.push('> ' + e.original.replace(/\r?\n/g, '\n> '));
+          if (e.translation) {
+            mocLines.push('>');
+            mocLines.push('> ' + e.translation.replace(/\r?\n/g, '\n> '));
+          }
+          mocLines.push('');
+          if (e.note) {
+            mocLines.push('- **Note:** ' + e.note.replace(/\r?\n/g, '\n  '));
+            mocLines.push('');
+          }
+        });
+        secondaryExport = {
+          filename: 'GoRead-MOC.md',
+          content: mocLines.join('\n').trimEnd() + '\n',
+          mime: 'text/markdown;charset=utf-8'
+        };
+        secondaryBtn.textContent = 'Download GoRead-MOC.md';
+        secondaryBtn.hidden = false;
+        secondaryBtn.disabled = false;
       }
 
       function analyzeBackupInput(text) {
@@ -2338,7 +2388,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
         const reader = new FileReader();
         reader.onload = function () {
           rawInput.value = String(reader.result || '');
-          if (/\.csv$/i.test(file.name)) {
+          if (/\.(?:csv|plist)$/i.test(file.name)) {
             setMode('migrate');
           } else if (/\.md$/i.test(file.name)) {
             setMode('vault');

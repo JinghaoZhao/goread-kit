@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read Japanese, Spanish &amp; Foreign Web Articles on iPhone: Original-First Bilingual Reader vs LingQ &amp; Satori</title>
+  <meta name="description" content="Intermediate B1-C1 iOS comparison for reading real Japanese, Spanish, and English web essays offline: GoRead v1.1 vs LingQ, Satori Reader, Manabi Reader, Duoreader, and Bilingual Reader Pro.">
+  <link rel="canonical" href="https://zhaojinghao.com/goread-kit/foreign-language-article-reader-japanese-spanish-ios.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Read Japanese, Spanish & Foreign Web Articles on iPhone: Original-First Bilingual Reader vs LingQ & Satori",
+        "datePublished": "2026-12-30",
+        "dateModified": "2026-12-30",
+        "author": {
+          "@type": "Person",
+          "name": "Jinghao Zhao",
+          "url": "https://github.com/JinghaoZhao"
+        },
+        "url": "https://zhaojinghao.com/goread-kit/foreign-language-article-reader-japanese-spanish-ios.html",
+        "description": "Workflow comparison for B1-C1 readers turning unadapted Japanese (Zenn, Note.com), Spanish (El Pais, Xataka, Substack), and English long-form web articles into offline paragraph-by-paragraph bilingual reading, alternating commute audio, Obsidian MOCs, and Anki decks."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How can intermediate learners read real Japanese or Spanish web articles on iPhone without crutch-reading full-page translations?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Full-page browser translation or always-on side-by-side layout makes your eyes jump straight to your native language before you parse the target sentence. GoRead v1.1 (localized natively in English, Spanish, Japanese, Simplified Chinese, and Traditional Chinese on iOS/iPadOS 18.0+) opens saved web articles, Substack posts, and RSS feeds in clean Original prose first, and lets you double-tap only the specific paragraph where you get stuck to expand free Apple On-Device Translation inline."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When should you use LingQ, Satori Reader, or Manabi Reader instead of GoRead for Japanese or Spanish?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Choose Satori Reader for curated intermediate Japanese stories with human voice acting and sentence-level grammar explanations. Choose Manabi Reader for Japanese furigana overlays and JLPT kanji tracking, or LingQ for word-by-word vocabulary color-coding across 50+ languages under a subscription. Choose GoRead v1.1 when you have graduated to reading unadapted foreign blogs, technical posts, and newsletters, want zero-account offline Apple Translation on flights, alternating bilingual commute audio, and direct Markdown export to Obsidian and Anki."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do you convert bilingual highlights from foreign articles into an Obsidian Map of Content and Anki flashcards?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Export your finished article highlights from GoRead as a clean .md file into your local Obsidian folder, then drop the file into the zero-upload goread-kit browser workbench (or run goread-vault --anki-tsv and --obsidian-moc) to generate a 4-column Anki TSV deck alongside a domain-grouped GoRead-MOC.md hub with Obsidian WikiLinks."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #F5F8F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #EBF1EE;
+      --ink: #101D19;
+      --muted: #465A54;
+      --border: #CFDCD7;
+      --accent: #0E6851;
+      --accent-hover: #094F3D;
+      --warn-ink: #7A4100;
+      --warn-bg: #FDF3E4;
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --text-heading: 1.375rem;
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.875rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      font-size: var(--text-sm);
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3.5rem;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.85rem;
+      max-width: 34ch;
+    }
+
+    h2 {
+      font-size: var(--text-heading);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      margin: 2.25rem 0 0.75rem;
+      font-weight: 700;
+    }
+
+    p, li {
+      font-size: var(--text-body);
+      color: var(--ink);
+      max-width: 65ch;
+    }
+
+    p.muted {
+      color: var(--muted);
+    }
+
+    ul {
+      padding-left: 1.25rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    .callout {
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+      padding: 0.9rem 1.1rem;
+      border-radius: 9px;
+      font-size: var(--text-sm);
+      max-width: 72ch;
+      margin: 1.25rem 0 2rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 1.25rem 0 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-size: var(--text-sm);
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.8rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+      max-width: none;
+    }
+
+    th {
+      background-color: var(--surface-subtle);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td.highlight-col, th.highlight-col {
+      background-color: rgba(14, 104, 81, 0.05);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      background-color: var(--surface-subtle);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .cta-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      margin-top: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .cta-box p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+    }
+
+    .primary-btn {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem 1.25rem 2.5rem;
+      max-width: 1060px;
+      margin: 0 auto;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">goread-kit</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./#workbench">Local workbench</a>
+        <a href="#matrix">7-app matrix</a>
+        <a href="#extensive-flow">B1-C1 reading loop</a>
+        <a href="ios-bilingual-read-later-obsidian.html">Post-Pocket guide</a>
+        <a href="bilingual-article-audio-commute-ios.html">Commute audio guide</a>
+        <a href="https://github.com/JinghaoZhao/goread-kit">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Reading real Japanese, Spanish, and foreign web articles on iPhone without crutch-reading translations</h1>
+    <p class="muted">
+      Updated December 30, 2026 · Intermediate-to-advanced (B1 to C1) extensive reading comparison across GoRead v1.1, LingQ, Satori Reader, Manabi Reader, Duoreader, and Bilingual Reader Pro.
+    </p>
+
+    <p>
+      Once you pass beginner textbook dialogues in Japanese, Spanish, or English, graded lessons stop matching what you actually want to read: engineering posts on Zenn or Qiita, cultural essays on Note.com or El Pais, Spanish tech analysis on Xataka, or long-form Substack newsletters.
+    </p>
+    <p>
+      At that B1-C1 plateau, two opposite traps slow down progress. Pure monolingual read-it-later apps force you to break flow and copy-paste dense clauses into an external translator, while full-page browser translation or permanent side-by-side layouts tempt your eyes to read your native language first and skip parsing the foreign sentence altogether.
+    </p>
+
+    <div class="callout">
+      Disclosure: I build <a href="https://goread.madvincent.app/#preview">GoRead v1.1</a> (localized natively in English, Spanish, Japanese, Simplified Chinese, and Traditional Chinese) and the MIT-licensed <a href="https://github.com/JinghaoZhao/goread-kit">goread-kit</a> tools. GoRead does not do furigana overlays, morphological word-frequency coloring, or curated grammar drills; all platform and offline boundaries (iOS 18.0+ floor, Airplane Mode language-pack setup, Mainland China cn App Store unavailability, and Google Play not yet live) are stated plainly below.
+    </div>
+
+    <h2 id="matrix">How 7 iOS foreign-article reading tools compare for B1-C1 learners</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Workflow dimension</th>
+            <th class="highlight-col">GoRead v1.1</th>
+            <th>LingQ</th>
+            <th>Satori Reader</th>
+            <th>Manabi Reader</th>
+            <th>Duoreader</th>
+            <th>Bilingual Reader Pro</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Primary reading posture</td>
+            <td class="highlight-col">Original-first clean prose; link-safe double-tap on a stuck paragraph toggles inline translation below it (per-article Original / Bilingual / Translation memory)</td>
+            <td>Word-level color-coded vocabulary reader across imported lessons and web imports</td>
+            <td>Curated intermediate Japanese story library with tap-to-reveal notes</td>
+            <td>Japanese web &amp; RSS reader with one-tap word lookup, furigana, and JLPT tracking</td>
+            <td>Continuous sentence-by-sentence parallel bilingual alignment</td>
+            <td>Paste-text audio lesson player rather than a saved web/RSS library</td>
+          </tr>
+          <tr>
+            <td>Offline translation on flights &amp; subways</td>
+            <td class="highlight-col">Free Apple On-Device Translation works offline in Airplane Mode on iOS 18.0+ once full article text is saved online and both language packs are pre-downloaded in iOS Translate settings</td>
+            <td>Requires account sync; dictionary and lesson audio caching depend on subscription tier</td>
+            <td>Offline downloads for curated Satori episodes under subscription</td>
+            <td>Uses iOS dictionary lookups; full paragraph translation depends on system/online tools</td>
+            <td>Parallel alignment generated on import</td>
+            <td>Reads pasted text blocks via TTS voices</td>
+          </tr>
+          <tr>
+            <td>Alternating bilingual commute audio</td>
+            <td class="highlight-col">Skips code blocks, tables, and raw URLs; speaks each paragraph in the original language and follows with its translation when a distinct translation is available</td>
+            <td>Target-language lesson audio and playlist listening</td>
+            <td>Human voice-acted Japanese audio per story</td>
+            <td>Japanese sentence audio playback</td>
+            <td>Built-in TTS support</td>
+            <td>Reads pasted text sentence-by-sentence in original language then native language ($0.99 app)</td>
+          </tr>
+          <tr>
+            <td>Obsidian &amp; Anki knowledge export</td>
+            <td class="highlight-col">Direct zero-account Markdown (.md) export to Obsidian; <code>goread-kit</code> converts 2-block bilingual highlights into 4-column Anki TSV cards and a domain-grouped <code>GoRead-MOC.md</code> hub</td>
+            <td>Proprietary SRS vocabulary review and CSV export</td>
+            <td>Built-in SRS review cards and Anki sync options</td>
+            <td>Native Anki card creation for Japanese words/sentences</td>
+            <td>No built-in structured Obsidian Markdown or Anki TSV pipeline</td>
+            <td>Audio repetition focus; no Obsidian vault export</td>
+          </tr>
+          <tr>
+            <td>Languages, account &amp; pricing</td>
+            <td class="highlight-col">5 native UI languages (EN, ES, JA, ZH-Hans, ZH-Hant) + Apple Translation language pairs. No account, free core (~26.9 MB). iOS/iPadOS 18.0+ App Store (excl. Mainland China cn); signed Android 8.0+ APK &amp; Obtainium on GitHub Releases (Google Play not yet live)</td>
+            <td>50+ languages; mandatory account; free tier capped, paid subscription for unlimited imports</td>
+            <td>Japanese focus; free sample chapters, paid subscription for full library</td>
+            <td>Japanese focus; free core with optional paid Pro subscription</td>
+            <td>Multilingual; free on iOS 15.0+ App Store</td>
+            <td>Multilingual; $0.99 upfront on iOS 15.1+ App Store</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Which tool fits your current stage?</h2>
+    <ul>
+      <li><strong>Pick Satori Reader or Manabi Reader for A2-B2 Japanese scaffolding</strong>: If you still want furigana readings above kanji, JLPT N5-N1 vocabulary tracking, or human-narrated graded stories with grammar footnotes, dedicated Japanese study apps are purpose-built for that stage.</li>
+      <li><strong>Pick LingQ for word-by-word vocabulary counting across 50+ languages</strong>: If tracking every known vs unknown word lemma across dozens of languages is your main study loop and you do not mind a cloud account subscription.</li>
+      <li><strong>Pick GoRead v1.1 for unadapted foreign web essays, technical blogs, and Substack commutes</strong>: If you can already read 75% to 90% of a real Japanese, Spanish, or English article in the original, only want a quick double-tap safety net on gnarly paragraphs (even offline on a flight), want hands-free alternating bilingual audio on your commute, and keep your permanent notes in local Obsidian Markdown and Anki.</li>
+    </ul>
+
+    <h2 id="extensive-flow">Reproducible 4-step extensive reading loop (Safari to Offline Bilingual to Obsidian MOC &amp; Anki)</h2>
+    <ul>
+      <li><strong>1. Save real articles while online</strong>: Share a Japanese Zenn essay, a Spanish El Pais column, or an English Substack issue from Safari into GoRead (or subscribe via RSS / JSON Feed / OPML). Before entering Airplane Mode, confirm full article text is saved, select <strong>Apple Translation</strong> inside GoRead, and pre-download both source and target language packs in iOS system Translate settings.</li>
+      <li><strong>2. Read Original first, double-tap only where you stall</strong>: Stay in <code>Original</code> mode so your brain processes native word order first. When a clause loses you, double-tap the paragraph text (away from inline links) to toggle inline translation right underneath, then double-tap again or keep scrolling.</li>
+      <li><strong>3. Reinforce by ear on your commute</strong>: Start audio playback while walking or riding transit. GoRead skips code blocks, tables, and raw URLs, reading the original foreign paragraph and following with the translation when a distinct translation is available.</li>
+      <li><strong>4. Export highlights to Obsidian MOC &amp; Anki TSV</strong>: Export the finished article's highlights and margin notes as a clean <code>.md</code> file into Obsidian, then drop it into the <a href="./#workbench">zero-upload browser workbench</a> (or run <code>goread-vault --anki-tsv --obsidian-moc GoRead-MOC.md</code>) to build a 4-column Anki flashcard file and an Obsidian Map-of-Content hub grouped by publication domain.</li>
+    </ul>
+
+    <div class="cta-box">
+      <div>
+        <h2>Preview original-first bilingual reading in your browser</h2>
+        <p>
+          Try switching Original and Bilingual modes in the browser demo, or install GoRead v1.1 on <a href="https://apps.apple.com/app/id6845899205">App Store (iOS/iPadOS 18.0+)</a> and <a href="https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1">GitHub Releases / Obtainium (Android 8.0+)</a>.
+        </p>
+      </div>
+      <a class="primary-btn" href="https://goread.madvincent.app/#preview">Open browser demo</a>
+    </div>
+  </main>
+
+  <footer>
+    <span>MIT Licensed · <a href="./">Back to goread-kit workbench</a> · <a href="ios-bilingual-read-later-obsidian.html">Post-Pocket Buyer Guide</a> · <a href="bilingual-article-audio-commute-ios.html">Commute Audio Guide</a> · Author: <a href="https://github.com/JinghaoZhao">Jinghao Zhao</a> (<a href="https://x.com/madvincent4">@madvincent4</a>)</span>
+    <span><a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">sitemap.xml</a> · <a href="https://github.com/JinghaoZhao/goread-kit">GitHub</a></span>
+  </footer>
+</body>
+</html>

@@ -16,7 +16,8 @@ Features:
   excerpt; 2 blocks = `(original, translation)`; 3+ blocks = full `blocks` list
   without guessing the split point.
 - Supports terminal search (`--search`), bilingual filtering (`--bilingual-only`),
-  structured JSON (`--json`), Anki TSV card export (`--anki-tsv`), and vault
+  structured JSON (`--json`), Anki TSV card export (`--anki-tsv`), zero-plugin
+  Obsidian Map-of-Content hub generation (`--obsidian-moc`), and vault
   summary stats (`--stats`). Makes zero network requests.
 """
 
@@ -479,6 +480,110 @@ def format_anki_tsv(entries: Sequence[HighlightEntry]) -> str:
     return ("\n".join(lines) + "\n") if lines else ""
 
 
+def _obsidian_wikilink_for_entry(entry: HighlightEntry) -> str:
+    """Build a safe Obsidian [[WikiLink|Alias]] or plain heading for an entry."""
+    safe_title = (entry.article_title or "Untitled Article").replace("|", "/").replace("]", ")")
+    raw_path = (entry.file_path or "").strip()
+    if not raw_path:
+        return f"**{safe_title}**"
+    name = Path(raw_path).name
+    stem = name[:-3] if name.lower().endswith(".md") else name
+    stem_clean = stem.replace("|", "/").replace("[", "(").replace("]", ")").strip()
+    if not stem_clean:
+        return f"**{safe_title}**"
+    if stem_clean == safe_title:
+        return f"[[{stem_clean}]]"
+    return f"[[{stem_clean}|{safe_title}]]"
+
+
+def format_obsidian_moc(
+    entries: Sequence[HighlightEntry],
+    moc_title: str = "GoRead Bilingual Reading Map",
+) -> str:
+    """Format entries as a zero-plugin Obsidian Map-of-Content (.md) grouped by domain and article."""
+    candidate_count = sum(1 for e in entries if e.is_candidate_bilingual)
+    noted_count = sum(1 for e in entries if e.note)
+    distinct_articles = len({(e.domain, e.article_title, e.source_url) for e in entries})
+
+    safe_yaml_title = moc_title.replace("\\", "\\\\").replace('"', '\\"')
+    lines: List[str] = [
+        "---",
+        f'title: "{safe_yaml_title}"',
+        f"total_highlights: {len(entries)}",
+        f"distinct_articles: {distinct_articles}",
+        f"candidate_bilingual_highlights: {candidate_count}",
+        f"highlights_with_notes: {noted_count}",
+        "tags:",
+        "  - goread",
+        "  - moc",
+        "---",
+        "",
+        f"# {moc_title}",
+        "",
+        (
+            f"Generated locally by `goread-vault` (`{len(entries)}` highlights across "
+            f"`{distinct_articles}` articles; `{candidate_count}` candidate 2-block bilingual pairs, "
+            f"`{noted_count}` reader notes)."
+        ),
+        "",
+    ]
+    if not entries:
+        lines.append("_No matching GoRead highlights found._")
+        return "\n".join(lines) + "\n"
+
+    by_domain: dict[str, dict[Tuple[str, str, str], List[HighlightEntry]]] = {}
+    for item in entries:
+        dom = (item.domain or "").strip().lower()
+        if not dom and item.source_url:
+            m_host = re.match(r"^https?://([^/?#]+)", item.source_url.strip(), flags=re.IGNORECASE)
+            if m_host:
+                dom = m_host.group(1).lower()
+        if dom.startswith("www."):
+            dom = dom[4:]
+        dom_key = dom or "local-notes"
+        art_key = (item.article_title, item.source_url, item.file_path)
+        by_domain.setdefault(dom_key, {}).setdefault(art_key, []).append(item)
+
+    for dom_key in sorted(by_domain.keys()):
+        lines.append(f"## {dom_key}")
+        lines.append("")
+        articles_map = by_domain[dom_key]
+        for (_, source_url, _), art_entries in articles_map.items():
+            sample = art_entries[0]
+            wikilink = _obsidian_wikilink_for_entry(sample)
+            meta_bits: List[str] = []
+            if sample.author:
+                meta_bits.append(sample.author)
+            if sample.saved_at:
+                meta_bits.append(sample.saved_at[:10])
+            if source_url:
+                meta_bits.append(f"[Source]({source_url})")
+            suffix = f" ({' · '.join(meta_bits)})" if meta_bits else ""
+            lines.append(f"### {wikilink}{suffix}")
+            lines.append("")
+            for h in art_entries:
+                callout_kind = "Candidate Bilingual" if h.is_candidate_bilingual else "Excerpt"
+                lines.append(f"> [!quote] {callout_kind}")
+                blocks_to_render = (
+                    [h.original, h.translation]
+                    if (h.is_candidate_bilingual and h.translation)
+                    else (h.paragraph_blocks or ([h.original] if h.original else []))
+                )
+                for b_idx, blk in enumerate(blocks_to_render):
+                    if b_idx > 0:
+                        lines.append(">")
+                    for blk_line in blk.splitlines():
+                        lines.append(f"> {blk_line}")
+                lines.append("")
+                if h.note:
+                    note_lines = h.note.splitlines()
+                    lines.append(f"- **Note:** {note_lines[0]}")
+                    for extra in note_lines[1:]:
+                        lines.append(f"  {extra}")
+                    lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Search, inspect, or convert GoRead Obsidian Markdown highlights."
@@ -507,6 +612,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Output 4-column TSV suitable for Anki flashcard import.",
     )
     parser.add_argument(
+        "--obsidian-moc",
+        help="Write a zero-plugin Obsidian Map-of-Content Markdown hub (.md, or '-' for stdout).",
+    )
+    parser.add_argument(
         "--stats",
         action="store_true",
         help="Output summary counts only.",
@@ -523,6 +632,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         search=args.search,
         bilingual_only=args.bilingual_only,
     )
+
+    if args.obsidian_moc:
+        moc_md = format_obsidian_moc(entries)
+        if args.obsidian_moc.strip() == "-":
+            sys.stdout.write(moc_md)
+        else:
+            out_path = Path(args.obsidian_moc).expanduser()
+            out_path.write_text(moc_md, encoding="utf-8")
+        if not (args.stats or args.json or args.anki_tsv):
+            return 0
 
     if args.stats:
         articles = {e.article_title for e in entries}

@@ -189,6 +189,35 @@ tags:
             self.assertEqual(len(candidates), 2)
             self.assertTrue(all(c.is_candidate_bilingual for c in candidates))
 
+    def test_obsidian_moc_generation_groups_by_domain_and_links_notes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp) / "GoRead"
+            vault.mkdir()
+            (vault / "A Lake at First Light.md").write_text(
+                SAMPLE_SINGLE_ARTICLE_EXPORT, encoding="utf-8"
+            )
+            (vault / "GoRead-Highlights.md").write_text(
+                SAMPLE_HIGHLIGHTS_HUB_EXPORT, encoding="utf-8"
+            )
+            moc_out = Path(tmp) / "GoRead-MOC.md"
+            rc = cli.main(["--vault", str(vault), "--obsidian-moc", str(moc_out)])
+            self.assertEqual(rc, 0)
+            self.assertTrue(moc_out.is_file())
+            moc_text = moc_out.read_text(encoding="utf-8")
+            self.assertIn('title: "GoRead Bilingual Reading Map"', moc_text)
+            self.assertIn("total_highlights: 4", moc_text)
+            self.assertIn("candidate_bilingual_highlights: 2", moc_text)
+            self.assertIn("## example.com", moc_text)
+            self.assertIn("## example.org", moc_text)
+            self.assertIn("### [[A Lake at First Light]]", moc_text)
+            self.assertIn(
+                "### [[GoRead-Highlights|Designing & Testing [iOS) Readers]]",
+                moc_text,
+            )
+            self.assertIn("> [!quote] Candidate Bilingual", moc_text)
+            self.assertIn("> 清晨，一叶红帆轻轻滑过湖面。", moc_text)
+            self.assertIn("- **Note:** Opening image for Slide 3 check.", moc_text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -47,6 +47,7 @@ class TestSiteBundle(unittest.TestCase):
         self.assertIn("goodlinks_json", html)
         self.assertIn("safari_plist", html)
         self.assertIn("com.apple.ReadingList", html)
+        self.assertIn("GoRead-MOC.md", html)
 
     def test_buyer_guide_page_json_ld_and_honest_boundaries(self) -> None:
         guide_path = SITE_DIR / "ios-bilingual-read-later-obsidian.html"
@@ -140,6 +141,32 @@ class TestSiteBundle(unittest.TestCase):
         za_types = {node.get("@type") for node in za_payload.get("@graph", [])}
         self.assertEqual(za_types, {"TechArticle", "FAQPage"})
 
+        fl_path = SITE_DIR / "foreign-language-article-reader-japanese-spanish-ios.html"
+        self.assertTrue(fl_path.is_file())
+        fl_html = fl_path.read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", fl_html)
+        self.assertNotIn(" \u2013 ", fl_html)
+        self.assertNotRegex(fl_html, r"transition\s*:\s*all")
+        self.assertNotIn("goread.madvincent.app/android", fl_html)
+        self.assertNotIn("goread.madvincent.app/pocket-alternative", fl_html)
+        self.assertNotIn("pending", fl_html.lower())
+        self.assertIn("Mainland China cn", fl_html)
+        self.assertIn("Google Play not yet live", fl_html)
+        self.assertIn("when a distinct translation is available", fl_html)
+        self.assertIn("Satori Reader", fl_html)
+        self.assertIn("Manabi Reader", fl_html)
+        self.assertIn("LingQ", fl_html)
+        self.assertIn("GoRead-MOC.md", fl_html)
+        m_fl = re.search(
+            r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
+            fl_html,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(m_fl)
+        fl_payload = json.loads(m_fl.group(1))
+        fl_types = {node.get("@type") for node in fl_payload.get("@graph", [])}
+        self.assertEqual(fl_types, {"TechArticle", "FAQPage"})
+
     def test_llms_txt_sitemap_and_robots_exist_with_honest_claims(self) -> None:
         llms = (SITE_DIR / "llms.txt").read_text(encoding="utf-8")
         sitemap = (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")
@@ -154,6 +181,8 @@ class TestSiteBundle(unittest.TestCase):
         self.assertIn("https://zhaojinghao.com/goread-kit/bilingual-article-audio-commute-ios.html", sitemap)
         self.assertIn("https://zhaojinghao.com/goread-kit/zh-bilingual-article-audio-commute-ios.html", sitemap)
         self.assertIn("https://zhaojinghao.com/goread-kit/bilingual-article-audio-commute-ios.html", llms)
+        self.assertIn("https://zhaojinghao.com/goread-kit/foreign-language-article-reader-japanese-spanish-ios.html", llms)
+        self.assertIn("https://zhaojinghao.com/goread-kit/foreign-language-article-reader-japanese-spanish-ios.html", sitemap)
         self.assertIn("https://zhaojinghao.com/goread-kit/zh-bilingual-article-audio-commute-ios.html", llms)
         self.assertIn("https://zhaojinghao.com/goread-kit/llms.txt", sitemap)
         self.assertIn("Sitemap: https://zhaojinghao.com/goread-kit/sitemap.xml", robots)

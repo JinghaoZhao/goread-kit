@@ -54,10 +54,10 @@ python3 cli/goread_migrate_cli.py \
   --opml-out inferred-feeds.opml
 ```
 
-### 2. `cli/goread_vault_cli.py` — Obsidian Bilingual Highlights -> Anki TSV & Search
+### 2. `cli/goread_vault_cli.py` — Obsidian Bilingual Highlights -> Anki TSV, Obsidian MOC & Search (`v0.1.6+`)
 Parses Markdown notes and highlight hubs exported by GoRead (`ObsidianExporter` / `ArticleMarkdownExporter`):
 - Preserves monolingual excerpts, 2-block candidate `(original, translation)` bilingual pairs, and reader margin notes (`- **Note:** ...`) without corrupting multi-paragraph quotes.
-- Streams 4-column tab-separated **Anki TSV** flashcards (`Front`, `Back`, `Source`, `Tags`) to standard output (`--anki-tsv`) or structured JSON (`--json`). When importing into Anki (*File -> Import*), choose **Tab** as the field separator and map columns 1–4 to Front, Back, a Source field on your note type (if you want to keep the article title/URL), and Tags.
+- Streams 4-column tab-separated **Anki TSV** flashcards (`Front`, `Back`, `Source`, `Tags`) to standard output (`--anki-tsv`), builds a zero-plugin domain-grouped **Obsidian Map-of-Content hub (`--obsidian-moc GoRead-MOC.md`)** with native `[[WikiLinks]]` and `[!quote]` callouts, or emits structured JSON (`--json`). When importing into Anki (*File -> Import*), choose **Tab** as the field separator and map columns 1–4 to Front, Back, a Source field on your note type (if you want to keep the article title/URL), and Tags.
 
 ```bash
 # Audit candidate bilingual highlight coverage in your Obsidian vault
@@ -68,6 +68,11 @@ python3 cli/goread_vault_cli.py \
   --vault ~/Obsidian/MyVault/GoRead \
   --candidate-bilingual \
   --anki-tsv > goread-anki-cards.tsv
+
+# Generate a zero-plugin Obsidian Map-of-Content hub grouped by publication domain
+python3 cli/goread_vault_cli.py \
+  --vault ~/Obsidian/MyVault/GoRead \
+  --obsidian-moc ~/Obsidian/MyVault/GoRead-MOC.md
 ```
 
 ### 3. `cli/goread_feed_preflight_cli.py` — Offline RSS / Atom / JSON Feed Readiness Estimator & HTML Feed Autodiscovery
