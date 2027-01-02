@@ -306,6 +306,50 @@ class TestGoReadFeedPreflightCLI(unittest.TestCase):
             self.assertIn("https://dynomight.net/feed.json", opml_xml)
             self.assertNotIn("wp-json", opml_xml)
 
+    def test_inline_svg_diagram_counting_in_rss_and_html(self) -> None:
+        svg_article = (
+            "<p>" + ("Architecture prose explaining vector diagrams offline in GoRead 1.2. " * 5) + "</p>"
+            '<svg viewBox="0 0 200 80"><g><svg width="20" height="20"></svg></g></svg>'
+            '<svg viewBox="0 0 120 40"><rect width="100" height="20"/></svg>'
+            "<script>const fake = '<svg></svg>';</script>"
+        )
+        rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>SVG Diagram Engineering Blog</title>
+    <link>https://example.org</link>
+    <item>
+      <title>Vector Diagrams Offline</title>
+      <link>https://example.org/svg-post</link>
+      <content:encoded><![CDATA[{svg_article}]]></content:encoded>
+    </item>
+  </channel>
+</rss>"""
+        html_doc = f"""<!doctype html><html><head><title>SVG Blog</title>
+<link rel="alternate" type="application/rss+xml" href="https://example.org/feed.xml">
+</head><body>{svg_article}</body></html>"""
+        with tempfile.TemporaryDirectory() as tmp:
+            rss_p = os.path.join(tmp, "svg.xml")
+            html_p = os.path.join(tmp, "svg.html")
+            with open(rss_p, "w", encoding="utf-8") as fh:
+                fh.write(rss_xml)
+            with open(html_p, "w", encoding="utf-8") as fh:
+                fh.write(html_doc)
+
+            feed_rep = preflight.audit_file(rss_p)
+            assert isinstance(feed_rep, preflight.FeedAuditReport)
+            self.assertEqual(feed_rep.total_inline_svg_blocks, 2)
+            self.assertEqual(feed_rep.items[0].inline_svg_count, 2)
+            self.assertEqual(feed_rep.items[0].verdict, "inline_adopted_ge_200")
+
+            html_rep = preflight.audit_file(html_p)
+            assert isinstance(html_rep, preflight.HTMLDiscoveryReport)
+            self.assertEqual(html_rep.inline_svg_blocks, 2)
+            as_dict = preflight.report_to_dict([feed_rep, html_rep], show_urls=True)
+            self.assertEqual(as_dict["feeds"][0]["inline_svg_blocks"], 2)
+            self.assertEqual(as_dict["feeds"][0]["items"][0]["inline_svg_count"], 2)
+            self.assertEqual(as_dict["html_pages"][0]["inline_svg_blocks"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 # iOS Bilingual Read-Later, Offline Apple Translation & Audio TTS — Technical Comparison & FAQ
 
-*Last verified: December 2026 (`GoRead v1.1` on iOS / iPadOS 18.0+)*
+*Last verified: December 2026 (`GoRead v1.2` on iOS / iPadOS 18.0+)*
 
 > **Disambiguation note (Mozilla Pocket vs. Travel Translators):**  
 > This guide covers **read-it-later (RIL) and RSS reading apps for iPhone and iPad** — tools used after **Mozilla Pocket** shut down to save long-form web essays, Substack newsletters, technical blogs, and RSS feeds for offline reading in a second language. It does **not** cover two-way conversational travel translator apps (such as Google Translate's split-screen conversation mode, Microsoft Translator, or Naver Papago).
@@ -21,7 +21,7 @@ People who read English or foreign-language engineering blogs, research essays, 
 
 Every tool below excels at a distinct workflow. Choose based on the devices you use and how much translation scaffolding you want on screen:
 
-| Dimension | **GoRead (`v1.1`)** | **GoodLinks** | **Readwise Reader** | **Voicepaper** | **Feedglot** | **Obsidian Web Clipper + Plugins** |
+| Dimension | **GoRead (`v1.2`)** | **GoodLinks** | **Readwise Reader** | **Voicepaper** | **Feedglot** | **Obsidian Web Clipper + Plugins** |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Primary Reading Layout** | **Original-first per article**: opens clean original prose by default; double-tap the text of a paragraph (or use paragraph menu) to toggle inline translation right below it; remembers `Original` / `Bilingual` / `Translation` mode per article | Clean monolingual reader (uses iOS system text-selection Translate pop-up) | Monolingual reader + Ghostreader AI prompts / document summary | Text & document reader optimized for TTS playback + bulk/multilingual translation | Bilingual RSS reader (title/summary or full-article dual view) | Raw Markdown note inside Obsidian mobile app |
 | **Offline Translation Engine** | **Apple On-Device Translation** (`iOS 18.0+`, free once language packs are pre-downloaded in iOS Translate settings); optional user-configured OpenAI-compatible / BYOK endpoints (off by default) | Via iOS system selection sheet (`Apple Translate`) | Cloud LLM (`Ghostreader`) | Cloud AI + system translation | Built-in translation (full-article translation in Pro tier) | Requires third-party community AI plugins + API keys |
@@ -29,7 +29,7 @@ Every tool below excels at a distinct workflow. Choose based on the devices you 
 | **Direct Obsidian / Markdown Export** | **Native Markdown file export** (no sync plugin needed): exports saved original text, metadata, existing summary, and `Highlights & Notes` (attaching saved translation **only when it differs from original**) | Custom Markdown / URL scheme export actions | Official cloud sync plugin into Obsidian | File provider / iCloud folder access | Standard share sheet | Direct clip into vault (full web page as Markdown) |
 | **RSS / Atom / JSON Feed & OPML** | Built-in (`Feeds -> Subscribe` auto-tries `/feed`; OPML import; processes first 15 items per refresh; adopts inline prose when `>= 200` translatable chars, respects paywalls) | Built-in local RSS / Atom support | Full cloud RSS & newsletter inbox | Manual URL / file import | Built-in bilingual RSS | Via external RSS-to-Markdown tools |
 | **Best Where Competitor Wins** | Best when you want **original-first iPhone/iPad reading + selective paragraph double-tap translation + bilingual commute audio + clean Markdown export** with zero subscription | **Wins on native macOS app**, one-time purchase, and deep Shortcuts / AppleScript automation | **Wins on cross-platform cloud sync** (Web, iOS, Android, Kindle, PDF/EPUB annotation) | **Wins on dedicated voice-first study lists** and iCloud text-file listening | **Wins if you only want a dedicated bilingual RSS ticker** on newest OS (`iOS 26.0+`) | **Wins on desktop browser clipping** directly into an existing PKM graph |
-| **OS Requirement & Pricing** | **`iOS / iPadOS 18.0+`** (`~26.9 MB`, free on-device Apple Translation) + **`Android 8.0+`** signed `v1.1` APK & Obtainium feed via [GitHub Releases](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1) *(Google Play not yet live)* · **Free core** (no mandatory account) | iOS / iPadOS / macOS · One-time paid purchase | Web / iOS / Android · Paid subscription (`~$7.99–$9.99/mo` billed annually) | iOS / iPadOS · Freemium + subscription | `iOS 26.0+` · Freemium + Pro | Free Clipper + Obsidian Sync or iCloud |
+| **OS Requirement & Pricing** | **`iOS / iPadOS 18.0+`** (`~27.1 MB`, free on-device Apple Translation) + **`Android 8.0+`** signed `v1.1` APK & Obtainium feed via [GitHub Releases](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1) *(Google Play not yet live)* · **Free core** (no mandatory account) | iOS / iPadOS / macOS · One-time paid purchase | Web / iOS / Android · Paid subscription (`~$7.99–$9.99/mo` billed annually) | iOS / iPadOS · Freemium + subscription | `iOS 26.0+` · Freemium + Pro | Free Clipper + Obsidian Sync or iCloud |
 
 ---
 

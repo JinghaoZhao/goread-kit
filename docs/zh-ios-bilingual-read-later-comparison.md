@@ -1,6 +1,6 @@
 # iOS 英文长文双语稍后读、端侧离线翻译与直导 Obsidian 横向对比（Pocket 停服替代选型与 FAQ）
 
-*最后核验：2026 年 12 月（基于 `GoRead v1.1`，适用系统 `iOS / iPadOS 18.0+`）*
+*最后核验：2026 年 12 月（基于 `GoRead v1.2`，适用系统 `iOS / iPadOS 18.0+`）*
 
 > **概念消歧说明（Mozilla Pocket 稍后读 vs. 随身对话翻译机）**：  
 > 本文对比的是 **iPhone / iPad 上的「稍后读（Read-It-Later）」与 RSS 长文阅读应用**——即在 **Mozilla Pocket** 与 **Omnivore** 停服关闭后，用来收藏英文技术博客、Substack 专栏、行业研报与 RSS 订阅并在离线场景下做双语对照精读、通勤听读与导出 **Obsidian** 笔记的工具；**不包括**面对面口译或旅游对话翻译应用。
@@ -23,7 +23,7 @@
 
 下表客观列出各方案的真实定位与各自胜出场景，方便按自身设备栈与阅读习惯选型：
 
-| 对比维度 | **GoRead (`v1.1`)** | **Instapaper / GoodLinks** | **Readwise Reader** | **Matter** | **Safari + 沉浸式翻译** | **Obsidian Web Clipper + 插件** |
+| 对比维度 | **GoRead (`v1.2`)** | **Instapaper / GoodLinks** | **Readwise Reader** | **Matter** | **Safari + 沉浸式翻译** | **Obsidian Web Clipper + 插件** |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **默认阅读排布** | **按篇记忆、默认「原文模式」**：新存文章默认先看干净英文原文；遇到卡壳段落在**非链接文字上轻点两下**（或用段落菜单）就地展开/收起译文，段内超链接照常单击打开；按篇独立记忆 `原文 / 双语 / 译文` 模式（`v1.1` 长按段落可弹出宣纸预览卡查看已有文本、高亮与批注） | 纯单语纯净排版（需框选文字调 iOS 系统翻译弹窗） | 单语排版 + 云端 `Ghostreader` AI 问答与全文摘要 | 现代单语排版，聚焦音频朗读与通讯订阅 | 浏览器内整页实时双语对照 | 直接在 Obsidian 移动端阅读原始 Markdown 笔记 |
 | **离线端侧翻译能力** | **原生支持免费 `Apple 端侧翻译`（`iOS 18.0+`）**：联网存好正文并在 iOS 系统「翻译」App 提前下好离线语言包后，**飞行模式断网可直接按段翻译未读段落**；可选配自定义 OpenAI 兼容 / BYOK 接口（默认关闭，API Key 仅存本机 Keychain） | 需手动框选单句调系统离线词典/系统翻译面板 | 依赖云端大模型联网生成 | 无原生离线段落双语对照 | 依赖在线浏览器与实时翻译网络请求 | 需自行配置社区翻译插件与接口密钥，或靠快捷指令预先拼接 |
@@ -31,7 +31,7 @@
 | **直导 Obsidian / Markdown** | **原生导出 `.md` 文件（无需同步插件中转）**：直接导出已保存正文、元数据、已有摘要及 `Highlights & Notes`（**仅在译文与原文不同时附带已存译文**，配合本仓库 `goread_vault_cli.py` 一键转 **Anki** 四列记忆卡） | GoodLinks 支持自定义 Markdown 导出动作；Instapaper 偏网页归档 | 通过官方云端同步插件导入 Obsidian | 偏云端或第三方集成同步 | 需另配剪藏工具二次保存 | 直接将网页剪藏进本地或 iCloud 仓库 |
 | **RSS / Atom / JSON Feed 与 OPML** | 内置订阅与 OPML 导入（每次刷新检查前 15 条；常规 RSS 内联可译正文 `>= 200` 字符直接采用，不足且允许后台抓取时尝试补抓原网页；严守付费墙边界不绕过） | GoodLinks 内置本地 RSS；Instapaper 聚焦单篇网页收藏 | 完整云端 RSS、Newsletter 邮箱与 EPUB/PDF | 支持 RSS 与作者追踪 | 无内置 RSS 离线阅读器 | 需借助外部 RSS 转 Markdown 工具 |
 | **各方案最适合谁（各自优势）** | 适合追求**「默认纯原文专注精读 + 卡壳双击离线翻译 + 通勤双语听读 + 零插件直导 Obsidian」且免订阅**的 iPhone / iPad 读者 | **GoodLinks 胜在原生 macOS 客户端**、买断制与深度 Shortcuts 自动化；**Instapaper 胜在极简跨端网页收藏** | **胜在全平台云同步**（Web / iOS / Android / Kindle / PDF 重度批注体系） | **胜在纯英文高质量语音流跟读**与现代社交发现 | **胜在不存档、随开随看的临时网页浏览** | **胜在桌面端浏览器一键剪藏**直接入既有双链知识图谱 |
-| **系统门槛与费用** | **`iOS / iPadOS 18.0+`**（约 `26.9 MB`，端侧 Apple 翻译免费）+ **`Android 8.0+`** 官方签名 APK 与 Obtainium 源（[GitHub Releases `v1.1`](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1)，Google Play 尚未上架）· **核心阅读免费**（免注册账号，零广告追踪 SDK） | Instapaper 基础免费；GoodLinks 一次性买断 | 付费订阅制（年付折算约 `$7.99–$9.99/月`） | 免费增值 + 订阅制 | 基础免费 + AI 翻译配额制 | Clipper 免费（跨端同步视 iCloud / Obsidian Sync 而定） |
+| **系统门槛与费用** | **`iOS / iPadOS 18.0+`**（约 `27.1 MB`，端侧 Apple 翻译免费）+ **`Android 8.0+`** 官方签名 APK 与 Obtainium 源（[GitHub Releases `v1.1`](https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1)，Google Play 尚未上架）· **核心阅读免费**（免注册账号，零广告追踪 SDK） | Instapaper 基础免费；GoodLinks 一次性买断 | 付费订阅制（年付折算约 `$7.99–$9.99/月`） | 免费增值 + 订阅制 | 基础免费 + AI 翻译配额制 | Clipper 免费（跨端同步视 iCloud / Obsidian Sync 而定） |
 
 ---
 

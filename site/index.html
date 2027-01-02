@@ -61,7 +61,7 @@
             "name": "Where is GoRead available on iOS and Android?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "GoRead v1.1 for iOS and iPadOS 18.0+ is free on the App Store (id6845899205) in US, UK, CA, AU, SG, JP, TW, HK, NO, DE, FR, KR, and international regions, and is not available on the Mainland China (cn) App Store. For Android 8.0+, the official 4096-bit RSA signed v1.1 APK and Obtainium feed are published on GitHub Releases at JinghaoZhao/goread-android-releases (Google Play listing is not yet live)."
+              "text": "GoRead v1.2 for iOS and iPadOS 18.0+ is free on the App Store (id6845899205) in US, UK, CA, AU, SG, JP, TW, HK, NO, DE, FR, KR, and international regions, and is not available on the Mainland China (cn) App Store. For Android 8.0+, the official 4096-bit RSA signed v1.1 APK and Obtainium feed are published on GitHub Releases at JinghaoZhao/goread-android-releases (Google Play listing is not yet live)."
             }
           }
         ]
@@ -681,7 +681,7 @@
     <div class="intro-header">
       <h1>Discover hidden RSS feeds, migrate Pocket archives, export Obsidian Anki cards, and unpack GoRead backups locally</h1>
       <p class="intro-copy">
-        Everything below runs inside your browser tab with zero file uploads and zero tracking. Built as the open-source companion to <a href="https://goread.madvincent.app/#preview">GoRead v1.1</a> for iPhone, iPad, Android, and Obsidian workflows.
+        Everything below runs inside your browser tab with zero file uploads and zero tracking. Built as the open-source companion to <a href="https://goread.madvincent.app/#preview">GoRead v1.2</a> for iPhone, iPad, Android, and Obsidian workflows.
       </p>
     </div>
 
@@ -796,7 +796,7 @@
     <section id="comparison" class="content-section">
       <div class="section-head">
         <div>
-          <h2 id="comp-title">How GoRead v1.1 compares for offline bilingual long-form reading</h2>
+          <h2 id="comp-title">How GoRead v1.2 compares for offline bilingual long-form reading</h2>
           <p class="section-desc" id="comp-desc">
             Objective feature boundaries across read-it-later, browser translation extensions, and Obsidian clippers. <a href="ios-bilingual-read-later-obsidian.html">Read the post-Pocket iOS buyer guide</a> · <a href="foreign-language-article-reader-japanese-spanish-ios.html">Japanese &amp; Spanish extensive reading guide</a>.
           </p>
@@ -812,7 +812,7 @@
           <thead>
             <tr>
               <th>Capability</th>
-              <th class="highlight-col">GoRead v1.1</th>
+              <th class="highlight-col">GoRead v1.2</th>
               <th>GoodLinks / Instapaper</th>
               <th>Readwise Reader</th>
               <th>Safari + Immersive Translate</th>
@@ -869,7 +869,7 @@
           <thead>
             <tr>
               <th>核心选型维度</th>
-              <th class="highlight-col">GoRead v1.1</th>
+              <th class="highlight-col">GoRead v1.2</th>
               <th>GoodLinks / Instapaper</th>
               <th>Readwise Reader</th>
               <th>Safari + 沉浸式翻译</th>
@@ -964,7 +964,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
         <details class="faq-item">
           <summary>How do I install GoRead on iOS, iPadOS, or Android today?</summary>
           <p>
-            On iOS and iPadOS 18.0+, download GoRead v1.1 free from the <a href="https://apps.apple.com/app/id6845899205">App Store (id6845899205)</a> in US, UK, CA, AU, SG, JP, TW, HK, NO, DE, FR, KR, and international storefronts (not available on the Mainland China cn storefront). On Android 8.0+, download the official 4096-bit RSA signed v1.1 APK or import the Obtainium config from <a href="https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1">JinghaoZhao/goread-android-releases</a> (the Google Play listing is not yet live).
+            On iOS and iPadOS 18.0+, download GoRead v1.2 free from the <a href="https://apps.apple.com/app/id6845899205">App Store (id6845899205)</a> in US, UK, CA, AU, SG, JP, TW, HK, NO, DE, FR, KR, and international storefronts (not available on the Mainland China cn storefront). On Android 8.0+, download the official 4096-bit RSA signed v1.1 APK or import the Obtainium config from <a href="https://github.com/JinghaoZhao/goread-android-releases/releases/tag/v1.1">JinghaoZhao/goread-android-releases</a> (the Google Play listing is not yet live).
           </p>
         </details>
         <details class="faq-item">
@@ -1455,7 +1455,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
           m2Val.textContent = String(discovered.length);
           m3Label.textContent = 'Noise filtered';
           m3Val.textContent = String(filteredNoise);
-          boundaryBanner.textContent = 'Extracted from HTML <link rel="alternate"> tags locally. Import the OPML into GoRead v1.1 and verify full text in Airplane Mode.';
+          boundaryBanner.textContent = 'Extracted from HTML <link rel="alternate"> tags locally. Import the OPML into GoRead v1.2 and verify full text in Airplane Mode.';
 
           resultItems.innerHTML = '';
           if (!discovered.length) {
@@ -2425,7 +2425,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
         langZh.setAttribute('aria-selected', 'false');
         tableEn.hidden = false;
         tableZh.hidden = true;
-        compTitle.textContent = 'How GoRead v1.1 compares for offline bilingual long-form reading';
+        compTitle.textContent = 'How GoRead v1.2 compares for offline bilingual long-form reading';
         compDesc.innerHTML = 'Objective feature boundaries across read-it-later, browser translation extensions, and Obsidian clippers. <a href="ios-bilingual-read-later-obsidian.html">Read the full post-Pocket iOS buyer guide</a>.';
       });
 
@@ -2434,7 +2434,7 @@ uvx --from git+https://github.com/JinghaoZhao/goread-kit.git goread-backup ~/Dow
         langZh.setAttribute('aria-selected', 'true');
         tableEn.hidden = true;
         tableZh.hidden = false;
-        compTitle.textContent = 'GoRead v1.1 与主流稍后读、网页翻译插件及 Obsidian 剪藏横向对比';
+        compTitle.textContent = 'GoRead v1.2 与主流稍后读、网页翻译插件及 Obsidian 剪藏横向对比';
         compDesc.innerHTML = '客观呈现原文优先分段双语、飞行模式离线翻译前置条件、通勤双语听读与跨平台在架边界。<a href="zh-ios-bilingual-read-later-obsidian.html">阅读完整中文选型与 Pocket 迁移指南</a>。';
       });
 

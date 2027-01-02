@@ -233,6 +233,50 @@ class _TranslatableProseExtractor(html.parser.HTMLParser):
         return " ".join(prose_segments), prose_segments
 
 
+class _InlineSvgCounter(html.parser.HTMLParser):
+    """Counts top-level inline <svg> vector diagram blocks (ignoring nested <svg> or script/style)."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._svg_depth = 0
+        self._muted_depth = 0
+        self.top_level_svg_count = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        lower = tag.lower()
+        if lower in ("script", "style", "noscript"):
+            self._muted_depth += 1
+            return
+        if self._muted_depth > 0:
+            return
+        if lower == "svg":
+            if self._svg_depth == 0:
+                self.top_level_svg_count += 1
+            self._svg_depth += 1
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        lower = tag.lower()
+        if self._muted_depth == 0 and lower == "svg" and self._svg_depth == 0:
+            self.top_level_svg_count += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        lower = tag.lower()
+        if lower in ("script", "style", "noscript") and self._muted_depth > 0:
+            self._muted_depth -= 1
+            return
+        if lower == "svg" and self._svg_depth > 0:
+            self._svg_depth -= 1
+
+
+def count_inline_svg_blocks(raw_html_or_text: str) -> int:
+    if "<svg" not in raw_html_or_text.lower():
+        return 0
+    counter = _InlineSvgCounter()
+    counter.feed(raw_html_or_text)
+    counter.close()
+    return counter.top_level_svg_count
+
+
 def extract_translatable_prose(raw_html_or_text: str) -> tuple[str, list[str]]:
     if "<" not in raw_html_or_text and ">" not in raw_html_or_text:
         collapsed = re.sub(r"\s+", " ", raw_html_or_text).strip()
@@ -277,6 +321,7 @@ class EvaluatedItem:
     verdict: str  # "inline_adopted_ge_200" | "reddit_inline_adopted" | "queued_web_fetch"
     preview_truncation_warning: bool
     reason: str
+    inline_svg_count: int = 0
 
 
 @dataclass
@@ -295,6 +340,7 @@ class FeedAuditReport:
     reddit_inline_adopted_count: int
     queued_web_fetch_count: int
     items: list[EvaluatedItem] = field(default_factory=list)
+    total_inline_svg_blocks: int = 0
 
 
 @dataclass
@@ -329,6 +375,7 @@ class HTMLDiscoveryReport:
     unique_http_feeds: int
     unresolved_relative_feeds: int
     discovered: list[DiscoveredFeedLink] = field(default_factory=list)
+    inline_svg_blocks: int = 0
 
 
 def _local_name(tag: str) -> str:
@@ -403,6 +450,7 @@ def evaluate_feed_item(
 
     prose_text, blocks = extract_translatable_prose(candidate_html)
     prose_len = len(prose_text)
+    svg_count = count_inline_svg_blocks(candidate_html)
 
     if prefers_reddit:
         if prose_len > 0:
@@ -417,6 +465,7 @@ def evaluate_feed_item(
                 verdict="reddit_inline_adopted",
                 preview_truncation_warning=False,
                 reason="reddit_host_prefers_inline_content",
+                inline_svg_count=svg_count,
             )
         return EvaluatedItem(
             index_1based=index_1based,
@@ -429,6 +478,7 @@ def evaluate_feed_item(
             verdict="queued_web_fetch",
             preview_truncation_warning=False,
             reason="empty_translatable_prose",
+            inline_svg_count=svg_count,
         )
 
     if prose_len >= threshold:
@@ -448,6 +498,7 @@ def evaluate_feed_item(
                 if truncation_risk
                 else "inline_adopted_translatable_prose_ge_200"
             ),
+            inline_svg_count=svg_count,
         )
 
     return EvaluatedItem(
@@ -461,6 +512,7 @@ def evaluate_feed_item(
         verdict="queued_web_fetch",
         preview_truncation_warning=False,
         reason="translatable_prose_lt_200_after_stripping_code_and_tables",
+        inline_svg_count=svg_count,
     )
 
 
@@ -815,6 +867,7 @@ def discover_html_feeds(
         unique_http_feeds=len(seen_keys),
         unresolved_relative_feeds=unresolved_rel,
         discovered=discovered,
+        inline_svg_blocks=count_inline_svg_blocks(raw_html),
     )
 
 
@@ -952,6 +1005,7 @@ def audit_file(
     )
     reddit_inline = sum(1 for e in evaluated if e.verdict == "reddit_inline_adopted")
     queued_web = sum(1 for e in evaluated if e.verdict == "queued_web_fetch")
+    total_svgs = sum(e.inline_svg_count for e in evaluated)
 
     return FeedAuditReport(
         path=path,
@@ -968,6 +1022,7 @@ def audit_file(
         reddit_inline_adopted_count=reddit_inline,
         queued_web_fetch_count=queued_web,
         items=evaluated,
+        total_inline_svg_blocks=total_svgs,
     )
 
 
@@ -993,6 +1048,7 @@ def report_to_dict(
                 "inline_preview_risk_ge_200": rep.inline_preview_risk_ge_200_count,
                 "reddit_inline_adopted": rep.reddit_inline_adopted_count,
                 "queued_web_fetch": rep.queued_web_fetch_count,
+                "inline_svg_blocks": rep.total_inline_svg_blocks,
             }
             if show_urls:
                 entry["feed_title"] = rep.feed_title
@@ -1005,6 +1061,7 @@ def report_to_dict(
                         "url": item.url,
                         "stage1_source": item.stage1_source,
                         "translatable_prose_chars": item.translatable_prose_chars,
+                        "inline_svg_count": item.inline_svg_count,
                         "verdict": item.verdict,
                         "preview_truncation_warning": item.preview_truncation_warning,
                         "reason": item.reason,
@@ -1021,6 +1078,7 @@ def report_to_dict(
                 "resolved_http_feeds": rep.resolved_http_feeds,
                 "unique_http_feeds": rep.unique_http_feeds,
                 "unresolved_relative_feeds": rep.unresolved_relative_feeds,
+                "inline_svg_blocks": rep.inline_svg_blocks,
             }
             if show_urls:
                 h_entry["page_title"] = rep.page_title
